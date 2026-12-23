@@ -2,9 +2,11 @@
 package main
 
 import (
+	"github.com/asphaltbuffet/sealeye"
+
 	"github.com/asphaltbuffet/ohm/cmd"
 )
 
 func main() {
-	cmd.Execute()
+	sealeye.Main(cmd.NewApp())
 }

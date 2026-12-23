@@ -6,7 +6,7 @@ before:
   hooks:
     - just generate
     - ./scripts/completions.sh
-    - ./scripts/manpages.sh
+    - ./scripts/manpages.sh {{ .Version }}
 
 builds:
   - env:
@@ -26,7 +26,7 @@ builds:
       - goos: darwin
         goarch: "386"
     ldflags:
-      - -s -w -X {{.ModulePath}}/cmd/version.version={{.Version}}
+      - -s -w -X github.com/asphaltbuffet/sealeye/version.Version={{.Version}} -X github.com/asphaltbuffet/sealeye/version.Commit={{.FullCommit}} -X github.com/asphaltbuffet/sealeye/version.Date={{.CommitDate}}
     mod_timestamp: "{{ .CommitTimestamp }}"
 universal_binaries:
   - replace: true

@@ -1,0 +1,4 @@
+kind: Fixed
+body: >-
+  Release builds report their version instead of `dev`, and the example in `calc --help` works.
+time: 2026-12-23T12:00:06.000000000Z

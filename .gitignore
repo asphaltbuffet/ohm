@@ -104,6 +104,8 @@ bin/
 # taskfile fingerprints
 .task/
 elf.toml
+.direnv/
+.claude/settings.local.json
 
 # generated files
 **/*_string.go

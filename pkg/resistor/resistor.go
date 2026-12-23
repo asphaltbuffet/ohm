@@ -2,14 +2,12 @@ package resistor
 
 type Marking int
 
+// The axial markings equal their number of bands.
 const (
 	UnknownMarking Marking = iota
 	AxialStd1Band
-)
-
-// These start at 4, not 3.
-const (
-	AxialStd3Band Marking = iota + 4
+	_ // there is no 2-band marking
+	AxialStd3Band
 	AxialStd4Band
 	AxialStd5Band
 	AxialStd6Band

@@ -5,7 +5,11 @@ type Marking int
 const (
 	UnknownMarking Marking = iota
 	AxialStd1Band
-	AxialStd3Band = iota + 2
+)
+
+// These start at 4, not 3.
+const (
+	AxialStd3Band Marking = iota + 4
 	AxialStd4Band
 	AxialStd5Band
 	AxialStd6Band

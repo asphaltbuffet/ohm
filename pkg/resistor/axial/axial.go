@@ -14,7 +14,7 @@ const (
 	Axial4Band
 	Axial5Band
 	Axial6Band
-	// Axial7Band // 6-band with failure rate not implemented yet
+	// Axial7Band (6-band with failure rate) is not implemented yet.
 )
 
 // Resistor is an axial resistor with color bands to represent its value.
@@ -64,7 +64,7 @@ func New(ss ...string) (*Resistor, error) {
 
 		revErr := validateBandOrder(bands)
 		if revErr != nil {
-			return nil, errors.Join(err, revErr)
+			return nil, errors.Join(revErr)
 		}
 	}
 

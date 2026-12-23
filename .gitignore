@@ -101,8 +101,8 @@ dist/
 # go test output files
 bin/
 
-# taskfile fingerprints
-.task/
+# local tool settings
+.serena/
 elf.toml
 .direnv/
 .claude/settings.local.json
@@ -111,5 +111,3 @@ elf.toml
 **/*_string.go
 completions/
 manpages/
-release_notes/
-.tools/

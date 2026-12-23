@@ -20,7 +20,7 @@ func Execute() {
 	}
 }
 
-// GetRootCommand returns the root command for the CLI.
+// RootCommand returns the root command for the CLI.
 func RootCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:               "ohm",

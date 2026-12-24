@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
     flake-utils.url = "github:numtide/flake-utils";
-    # nixpkgs has only the free goreleaser
+    # nixpkgs has only the free goreleaser, and no coderabbit-cli
     nur.url = "github:nix-community/NUR";
   };
 
@@ -20,33 +20,35 @@
           inherit system;
           overlays = [nur.overlays.default];
           config.allowUnfreePredicate = pkg:
-            builtins.elem (nixpkgs.lib.getName pkg) ["goreleaser-pro"];
+            builtins.elem (nixpkgs.lib.getName pkg) ["goreleaser-pro" "coderabbit-cli"];
         };
       in {
         formatter = pkgs.alejandra;
 
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            go
-            gopls
-            gotools # stringer
-            golangci-lint
-            gotestsum
-            govulncheck
-            just
-            changie
-            pkgs.nur.repos.goreleaser.goreleaser-pro
-            upx
             actionlint
-            shellcheck # actionlint uses it too
             alejandra
-            jujutsu
-            jjui
-            gh
-            ripgrep
+            changie
             fd
-            sd
+            gh
+            go
+            golangci-lint
+            gopls
+            gotestsum
+            gotools # stringer
+            govulncheck
+            jjui
+            jujutsu
+            just
             nixd
+            pkgs.nur.repos.goreleaser.goreleaser-pro
+            pkgs.nur.repos.lmdevv.coderabbit-cli
+            python3
+            ripgrep
+            sd
+            shellcheck # actionlint uses it too
+            upx
           ];
         };
       }

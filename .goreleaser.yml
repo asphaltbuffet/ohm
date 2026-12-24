@@ -81,7 +81,7 @@ nfpms:
     id: packages
     homepage: https://github.com/asphaltbuffet/ohm
     description: |-
-      Calculate axial resistor values using the color code.
+      Decode resistor values from color bands or SMD codes.
     maintainer: Ben Lechlitner <otherland@gmail.com>
     license: MIT
     vendor: asphaltbuffet

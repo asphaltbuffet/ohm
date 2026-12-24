@@ -1,5 +1,5 @@
 {
-  description = "ohm - calculate resistor values";
+  description = "ohm - decode resistor markings";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";

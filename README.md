@@ -11,7 +11,26 @@
 
 </div>
 
- calculate electrical resistance of axial-lead (through-hole) resistors by color code
+Decode the value of a resistor from its color bands or SMD code.
+
+
+## Usage
+
+`ohm decode <marking>` prints the value of a resistor from its color bands or its SMD code. It works out which one
+you gave it: SMD codes contain digits, color names do not.
+
+```console
+$ ohm decode 472
+4.7 kΩ
+$ ohm decode yellow violet red
+4.7 kΩ
+$ ohm decode --no-humanize 4R7
+4.7 Ω
+$ ohm decode --json yellow violet red gold
+{
+  "ohms": 4700
+}
+```
 
 ## Development
 

@@ -21,6 +21,12 @@ generate:
 build: generate
     go build -o bin/ohm .
 
+# Re-record the README demo
+[group('build')]
+demo: build
+    PATH="$PWD/bin:$PATH" vhs docs/demo.tape
+    gifsicle -O3 --batch docs/demo.gif
+
 # Build a release snapshot for this machine; needs GORELEASER_KEY
 [group('build')]
 snapshot:
@@ -53,6 +59,7 @@ lint: generate
     go mod tidy -diff
     alejandra --check --quiet flake.nix
     just --fmt --check
+    readme-lint README.md --no-colour
 
 # Fix what the Go linters can fix
 [group('change')]

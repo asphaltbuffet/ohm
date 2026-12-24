@@ -111,3 +111,6 @@ elf.toml
 **/*_string.go
 completions/
 manpages/
+
+# local research notes
+docs/research/*

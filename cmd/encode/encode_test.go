@@ -89,14 +89,14 @@ func TestEncode(t *testing.T) {
 			"encode 5k",
 			0,
 			"green black red gold (±5%)\ngreen black black brown brown (±1%)\n502 (3-digit)\n5001 (4-digit)\n" +
-				"5 kΩ is not a standard value (E24 or E96)\nnearest E24: 5.1 kΩ\nnearest E96: 4.99 kΩ\n",
+				"5 kΩ is not a standard value (E24 or E192)\nnearest E24: 5.1 kΩ\nnearest E96: 4.99 kΩ\nnearest E192: 4.99 kΩ\n",
 			"",
 		},
 		{
 			"not a standard value json",
 			"encode --json 5k -t 20",
 			0,
-			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"green\",\n        \"black\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"502\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"5001\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"non_standard\": {\n    \"ohms\": 5000,\n    \"nearest_e24\": [\n      5100\n    ],\n    \"nearest_e96\": [\n      4990\n    ]\n  }\n}\n",
+			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"green\",\n        \"black\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"502\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"5001\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"non_standard\": {\n    \"ohms\": 5000,\n    \"nearest_e24\": [\n      5100\n    ],\n    \"nearest_e96\": [\n      4990\n    ],\n    \"nearest_e192\": [\n      4990\n    ]\n  }\n}\n",
 			"",
 		},
 		{
@@ -104,7 +104,43 @@ func TestEncode(t *testing.T) {
 			"encode 4R5 -t 20",
 			0,
 			"yellow green gold (±20%)\n4R5 (3-digit)\n4R50 (4-digit)\n" +
-				"4.5 Ω is not a standard value (E24 or E96)\nnearest E24: 4.3 Ω or 4.7 Ω\nnearest E96: 4.53 Ω\n",
+				"4.5 Ω is not a standard value (E24 or E192)\nnearest E24: 4.3 Ω or 4.7 Ω\nnearest E96: 4.53 Ω\nnearest E192: 4.48 Ω\n",
+			"",
+		},
+		{
+			"E192-only value is noted",
+			"encode 1.01",
+			0,
+			"brown black brown silver brown (±1%)\n1R01 (4-digit)\n" +
+				"1.01 Ω is an E192 value, usually sold only at ±0.5% or tighter\n",
+			"",
+		},
+		{
+			"E192-only value is noted at a tight tolerance",
+			"encode 1.01 -t 0.5",
+			0,
+			"brown black brown silver green (±0.5%)\n1R01 (4-digit)\n1.01 Ω is an E192 value, usually sold only at ±0.5% or tighter\n",
+			"",
+		},
+		{
+			"E192-only value json",
+			"encode --json 1.01",
+			0,
+			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"brown\",\n        \"black\",\n        \"brown\",\n        \"silver\",\n        \"brown\"\n      ],\n      \"tolerance\": 1\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"1R01\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"e192_only\": true\n}\n",
+			"",
+		},
+		{
+			"halfway between two E192 values",
+			"encode 1.03",
+			0,
+			"brown black orange silver brown (±1%)\n1R03 (4-digit)\n1.03 Ω is not a standard value (E24 or E192)\nnearest E24: 1 Ω\nnearest E96: 1.02 Ω\nnearest E192: 1.02 Ω or 1.04 Ω\n",
+			"",
+		},
+		{
+			"E24 value that is not in E192 is standard",
+			"encode 4.3 -t 20",
+			0,
+			"yellow orange gold (±20%)\n4R3 (3-digit)\n4R30 (4-digit)\n",
 			"",
 		},
 		{"too small to tell from zero", "encode 0." + strings.Repeat("0", 349) + "1", 1, "", "not a resistance"},

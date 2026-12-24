@@ -28,6 +28,7 @@ Turn a value into the **Marking** that states it.
 _Avoid_: Reverse lookup
 
 **Standard value**:
-A value that belongs to the E24 or E96 series, in any decade, and so is commonly sold as a real part. The E3, E6 and
-E12 values are all in E24, and the E48 values are all in E96. A value found only in E192 does not count.
+A value that belongs to the E24 or E192 series, in any decade, whatever the tolerance. The E3, E6 and E12 values are
+all in E24, and the E48 and E96 values are all in E192. A value in E192 but in neither E24 nor E96 is standard, though
+usually sold only at ±0.5% or tighter.
 _Avoid_: Preferred value, nominal value

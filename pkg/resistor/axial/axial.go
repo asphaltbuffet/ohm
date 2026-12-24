@@ -155,34 +155,33 @@ func (r Resistor) Value() (float64, error) {
 	}
 }
 
-// TCR returns the temperature coefficient of resistance in ppm/K.
+// TCR returns the temperature coefficient of resistance in ppm/K, or 0 if the bands state none.
 func (r Resistor) TCR() int {
-	if len(r.Bands) < Axial5Band {
+	// only the 6th band states a TCR
+	if len(r.Bands) != Axial6Band {
 		return 0
 	}
 
-	// TODO: this will be inaccurate for 7-band resistors
-	return r.Bands[len(r.Bands)-1].TCR
+	return r.Bands[5].TCR
 }
 
 func (r Resistor) Type() resistor.Marking {
 	return resistor.Marking(len(r.Bands))
 }
 
-// Tolerance of the resistor value as ±%.
+// Tolerance of the resistor value as ±%, or 0 if the bands state none.
 func (r Resistor) Tolerance() float64 {
-	var t float64
-
 	switch len(r.Bands) {
-	case Axial4Band:
-		t = r.Bands[3].Tolerance
-	case Axial5Band, Axial6Band:
-		t = r.Bands[4].Tolerance
-	default:
+	case Axial3Band:
+		// no tolerance band means ±20% by the standard
 		return DefaultTolerance
+	case Axial4Band:
+		return r.Bands[3].Tolerance
+	case Axial5Band, Axial6Band:
+		return r.Bands[4].Tolerance
+	default:
+		return 0
 	}
-
-	return t
 }
 
 func validateBandOrder(b []Band) error {

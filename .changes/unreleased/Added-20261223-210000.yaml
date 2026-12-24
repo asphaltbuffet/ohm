@@ -1,0 +1,5 @@
+kind: Added
+body: '`ohm decode` shows the tolerance and TCR that a marking states, as text and in `--json`. A 3-band resistor shows ±20%.'
+time: 2026-12-23T21:00:00-05:00
+custom:
+    Issue: '#14'

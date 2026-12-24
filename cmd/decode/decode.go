@@ -21,18 +21,29 @@ type input struct {
 	NoHumanize bool
 }
 
-// Result is the value of a resistor.
+// Result is what a marking states. A zero Tolerance or TCR means the marking states none.
 type Result struct {
-	Ohms float64 `json:"ohms"`
+	Ohms      float64 `json:"ohms"`
+	Tolerance float64 `json:"tolerance,omitempty"` // ±%
+	TCR       int     `json:"tcr,omitempty"`       // ppm/K
 
 	noHumanize bool
 }
 
-// WriteText prints the value, with an SI prefix unless the user turned that off.
+// WriteText prints the value, with an SI prefix unless the user turned that off, followed by
+// the tolerance and TCR if there are any.
 func (r Result) WriteText(w io.Writer) error {
 	text := humanize.SI(r.Ohms, "Ω")
 	if r.noHumanize {
 		text = humanize.Ftoa(r.Ohms) + " Ω"
+	}
+
+	if r.Tolerance != 0 {
+		text += " ±" + humanize.Ftoa(r.Tolerance) + "%"
+	}
+
+	if r.TCR != 0 {
+		text += fmt.Sprintf(" %d ppm/K", r.TCR)
 	}
 
 	_, err := fmt.Fprintln(w, text)
@@ -81,7 +92,7 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 		return Result{}, err
 	}
 
-	return Result{Ohms: v, noHumanize: in.NoHumanize}, nil
+	return Result{Ohms: v, Tolerance: r.Tolerance(), TCR: r.TCR(), noHumanize: in.NoHumanize}, nil
 }
 
 // parse reads a marking as an SMD code or as color bands.

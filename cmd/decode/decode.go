@@ -12,7 +12,7 @@ import (
 	"github.com/dustin/go-humanize"
 
 	"github.com/asphaltbuffet/ohm/pkg/resistor"
-	"github.com/asphaltbuffet/ohm/pkg/resistor/axial"
+	"github.com/asphaltbuffet/ohm/pkg/resistor/colorcode"
 	"github.com/asphaltbuffet/ohm/pkg/resistor/smd"
 )
 
@@ -21,31 +21,21 @@ type input struct {
 	NoHumanize bool
 }
 
-// Reading is what a marking states when read from one end. A zero Tolerance or TCR means the
-// marking states none.
-type Reading struct {
-	Ohms      float64 `json:"ohms"`
-	Tolerance float64 `json:"tolerance,omitempty"` // ±%
-	TCR       int     `json:"tcr,omitempty"`       // ppm/K
-	// Reversed means the color bands were read in the opposite order to the one typed.
-	Reversed bool `json:"reversed,omitempty"`
-}
-
 // Result is what a marking states. Color bands that are valid read from either end also have a
 // reversed reading, since nothing in the marking says which end comes first.
 type Result struct {
-	Reading
+	resistor.Reading
 
-	ReversedReading *Reading `json:"reversed_reading,omitempty"`
+	ReversedReading *resistor.Reading `json:"reversed_reading,omitempty"`
 
 	noHumanize bool
 }
 
 // WriteText prints a line for each reading, the one as typed first.
 func (r Result) WriteText(w io.Writer) error {
-	text := r.Reading.text(r.noHumanize)
+	text := readingText(r.Reading, r.noHumanize)
 	if r.ReversedReading != nil {
-		text += "\n" + r.ReversedReading.text(r.noHumanize)
+		text += "\n" + readingText(*r.ReversedReading, r.noHumanize)
 	}
 
 	_, err := fmt.Fprintln(w, text)
@@ -53,9 +43,9 @@ func (r Result) WriteText(w io.Writer) error {
 	return err
 }
 
-// text is the value, with an SI prefix unless the user turned that off, followed by the
+// readingText is the value, with an SI prefix unless the user turned that off, followed by the
 // tolerance and TCR if there are any, and a note if the bands were reversed.
-func (r Reading) text(noHumanize bool) string {
+func readingText(r resistor.Reading, noHumanize bool) string {
 	text := humanize.SI(r.Ohms, "Ω")
 	if noHumanize {
 		text = humanize.Ftoa(r.Ohms) + " Ω"
@@ -121,63 +111,36 @@ func validate(in *input) error {
 }
 
 func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
-	r, err := parse(in.Marking)
+	readings, err := decode(in.Marking)
 	if err != nil {
 		return Result{}, err
 	}
 
-	first, err := read(r)
-	if err != nil {
-		return Result{}, err
+	result := Result{Reading: readings[0], noHumanize: in.NoHumanize}
+	if len(readings) > 1 {
+		result.ReversedReading = &readings[1]
 	}
-
-	result := Result{Reading: first, noHumanize: in.NoHumanize}
-
-	bands, ok := r.(*axial.Resistor)
-	if !ok {
-		return result, nil
-	}
-
-	other, ok := bands.Reverse()
-	if !ok {
-		return result, nil
-	}
-
-	second, err := read(other)
-	if err != nil {
-		return Result{}, err
-	}
-
-	result.ReversedReading = &second
 
 	return result, nil
 }
 
-// read returns what the resistor states.
-func read(r resistor.Resistor) (Reading, error) {
-	v, err := r.Value()
-	if err != nil {
-		return Reading{}, err
-	}
-
-	bands, ok := r.(*axial.Resistor)
-	reversed := ok && bands.IsReversed
-
-	return Reading{Ohms: v, Tolerance: r.Tolerance(), TCR: r.TCR(), Reversed: reversed}, nil
-}
-
-// parse reads a marking as an SMD code or as color bands.
-func parse(marking []string) (resistor.Resistor, error) {
+// decode reads a marking as an SMD code or as color bands.
+func decode(marking []string) ([]resistor.Reading, error) {
 	if isSMD(marking) {
-		return smd.New(marking[0])
+		reading, err := smd.Decode(marking[0])
+		if err != nil {
+			return nil, err
+		}
+
+		return []resistor.Reading{reading}, nil
 	}
 
-	r, err := axial.New(marking...)
+	readings, err := colorcode.Decode(marking...)
 	if err != nil {
 		return nil, fmt.Errorf("color bands %q: %w", strings.Join(marking, " "), err)
 	}
 
-	return r, nil
+	return readings, nil
 }
 
 // isSMD reports whether the marking has a digit, which SMD codes do and color names do not.

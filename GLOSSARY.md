@@ -7,6 +7,10 @@ A command-line helper for identifying and choosing resistors.
 **Marking**:
 What is printed on a resistor to state its value: either color bands or an SMD code.
 
+**Color code**:
+What each color states at each position among a resistor's color bands.
+_Avoid_: Axial code, band code
+
 **Decode**:
 Turn a **Marking** into the **Readings** it states.
 _Avoid_: Calculate

@@ -120,7 +120,7 @@ func TestDecodeTolerances(t *testing.T) {
 	t.Parallel()
 
 	tests := map[string]float64{
-		"bn": 1, "rd": 2, "og": 3, "ye": 4, "gn": 0.5, "bu": 0.25, "vt": 0.1, "gy": 0.05, "gd": 5, "sv": 10,
+		"bn": 1, "rd": 2, "og": 0.05, "ye": 0.02, "gn": 0.5, "bu": 0.25, "vt": 0.1, "gy": 0.01, "gd": 5, "sv": 10,
 	}
 
 	for color, want := range tests {

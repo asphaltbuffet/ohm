@@ -75,5 +75,5 @@ func TestEncode(t *testing.T) {
 func TestTolerances(t *testing.T) {
 	t.Parallel()
 
-	assert.Equal(t, []float64{0.05, 0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 10, 20}, colorcode.Tolerances())
+	assert.Equal(t, []float64{0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20}, colorcode.Tolerances())
 }

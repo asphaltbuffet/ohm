@@ -1,36 +1,12 @@
+// Package resistor holds what the ways of marking a resistor have in common.
 package resistor
 
-type Marking int
-
-// The axial markings equal their number of bands.
-const (
-	UnknownMarking Marking = iota
-	AxialStd1Band
-	_ // there is no 2-band marking
-	AxialStd3Band
-	AxialStd4Band
-	AxialStd5Band
-	AxialStd6Band
-	AxialStd7Band
-	SMDStandard
-	SMDPrecision
-	SMDEIA96
-	SMDIndustrial
-	SMDMilR11
-	SMDMilR39008
-)
-
-type Format int
-
-const (
-	UnknownFormat Format = iota
-	Axial
-	SMD
-)
-
-type Resistor interface {
-	Value() (float64, error)
-	Tolerance() float64
-	TCR() int
-	Type() Marking
+// Reading is what a marking states when taken from one end. A zero Tolerance or TCR means the
+// marking states none.
+type Reading struct {
+	Ohms      float64 `json:"ohms"`
+	Tolerance float64 `json:"tolerance,omitempty"` // ±%
+	TCR       int     `json:"tcr,omitempty"`       // ppm/K
+	// Reversed means the color bands were read in the opposite order to the one typed.
+	Reversed bool `json:"reversed,omitempty"`
 }

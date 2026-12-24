@@ -1,3 +1,4 @@
+// Package smd reads the codes printed on surface-mount resistors.
 package smd
 
 import (
@@ -28,92 +29,61 @@ const (
 	eia96MinPower = -3
 	// E96 values are between 1 and 10, and EIA-96 indexes stand for them times 100.
 	eia96Scale = 100
+	// EIA-96 is defined for 1% parts; the other SMD codes state no tolerance.
+	eia96Tolerance = 1
 )
 
-var _ resistor.Resistor = new(Resistor)
-
-type Resistor struct {
-	Digits    float64          `json:"digits"`
-	MultPower int              `json:"multiplier"`
-	RType     resistor.Marking `json:"type"`
-}
-
-// New reads a 3-digit, 4-digit, EIA-96, R decimal or zero-ohm SMD code.
-func New(s string) (*Resistor, error) {
-	const precisionLength = 4
-
-	var d float64
-	var m int
+// Decode returns the reading a 3-digit, 4-digit, EIA-96, R decimal or zero-ohm SMD code states.
+func Decode(s string) (resistor.Reading, error) {
+	var digits, tolerance float64
+	var power int
 	var err error
-
-	t := resistor.SMDStandard
 
 	switch {
 	case s == "0", s == "00":
 		// zero ohm, like 000 and 0000, which are read as digit codes
 
 	case decimalCode.MatchString(s):
-		d, err = strconv.ParseFloat(strings.Replace(s, "R", ".", 1), 64)
+		digits, err = strconv.ParseFloat(strings.Replace(s, "R", ".", 1), 64)
 
 	case digitCode.MatchString(s):
 		// the last digit is the power of ten, the ones before it are significant
 		last := len(s) - 1
 
-		if len(s) == precisionLength {
-			t = resistor.SMDPrecision
-		}
-
-		d, err = strconv.ParseFloat(s[:last], 64)
+		digits, err = strconv.ParseFloat(s[:last], 64)
 		if err == nil {
-			m, err = strconv.Atoi(s[last:])
+			power, err = strconv.Atoi(s[last:])
 		}
 
 	case eia96Code.MatchString(s):
-		t = resistor.SMDEIA96
+		tolerance = eia96Tolerance
 		code := eia96Code.FindStringSubmatch(s)
 
 		var index int
 
 		index, err = strconv.Atoi(code[1])
-		d = math.Round(es.E96(index) * eia96Scale)
+		digits = math.Round(es.E96(index) * eia96Scale)
 		// S and H are other letters for X and B
 		letter := strings.NewReplacer("S", "X", "H", "B").Replace(code[2])
-		m = strings.Index(eia96Letters, letter) + eia96MinPower
+		power = strings.Index(eia96Letters, letter) + eia96MinPower
 
 	default:
 		err = ErrInvalidInput
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("smd code %q: %w", s, err)
+		return resistor.Reading{}, fmt.Errorf("smd code %q: %w", s, err)
 	}
 
-	return &Resistor{Digits: d, MultPower: m, RType: t}, nil
+	return resistor.Reading{Ohms: scale(digits, power), Tolerance: tolerance}, nil
 }
 
-func (r Resistor) Value() (float64, error) {
-	// dividing keeps fractions exact: 102 / 1000 is 0.102, but 102 * 0.001 may not be
-	if r.MultPower < 0 {
-		return r.Digits / math.Pow10(-r.MultPower), nil
+// scale is digits times ten to the power. Dividing keeps fractions exact: 102 / 1000 is 0.102, but
+// 102 * 0.001 may not be.
+func scale(digits float64, power int) float64 {
+	if power < 0 {
+		return digits / math.Pow10(-power)
 	}
 
-	return r.Digits * math.Pow10(r.MultPower), nil
-}
-
-func (r Resistor) Tolerance() float64 {
-	// EIA-96 is defined for 1% parts; the other SMD codes state no tolerance
-	if r.RType == resistor.SMDEIA96 {
-		return 1
-	}
-
-	return 0
-}
-
-func (r Resistor) TCR() int {
-	// TODO: not implemented yet
-	return 0
-}
-
-func (r Resistor) Type() resistor.Marking {
-	return r.RType
+	return digits * math.Pow10(power)
 }

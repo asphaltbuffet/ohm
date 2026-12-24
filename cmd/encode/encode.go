@@ -27,35 +27,47 @@ type input struct {
 
 // Result is the markings that state a value.
 type Result struct {
+	Ohms float64 `json:"ohms"` // the value encoded
+
 	ColorBands []colorcode.Marking `json:"color_bands,omitempty"`
 	SMD        []smd.Code          `json:"smd,omitempty"`
-	// NonStandard is set when the value is in neither E24 nor E96.
+	// E192Only is set when the value is in E192, but in neither E24 nor E96.
+	E192Only bool `json:"e192_only,omitempty"`
+	// NonStandard is set when the value is in neither E24 nor E192.
 	NonStandard *NonStandard `json:"non_standard,omitempty"`
 }
 
 // NonStandard is a value that is not standard, and the standard values nearest to it. There are two
 // of a series when the value is halfway between them.
 type NonStandard struct {
-	Ohms       float64   `json:"ohms"`
-	NearestE24 []float64 `json:"nearest_e24"`
-	NearestE96 []float64 `json:"nearest_e96"`
+	Ohms        float64   `json:"ohms"`
+	NearestE24  []float64 `json:"nearest_e24"`
+	NearestE96  []float64 `json:"nearest_e96"`
+	NearestE192 []float64 `json:"nearest_e192"`
 }
 
-// nonStandard returns nil for a standard value, and for 0 Ω, which is not part of any series.
-func nonStandard(ohms float64) *NonStandard {
+// classify reports whether the value is in E192 but in neither E24 nor E96, and returns the
+// nearest standard values if it is not standard. 0 Ω, which is not part of any series, is neither.
+func classify(ohms float64) (bool, *NonStandard) {
 	e24, e96 := es.Nearest(es.E24, ohms), es.Nearest(es.E96, ohms)
 	if ohms == 0 || slices.Contains(e24, ohms) || slices.Contains(e96, ohms) {
-		return nil
+		return false, nil
 	}
 
-	return &NonStandard{Ohms: ohms, NearestE24: e24, NearestE96: e96}
+	e192 := es.Nearest(es.E192, ohms)
+	if slices.Contains(e192, ohms) {
+		return true, nil
+	}
+
+	return false, &NonStandard{Ohms: ohms, NearestE24: e24, NearestE96: e96, NearestE192: e192}
 }
 
 func (n NonStandard) lines() []string {
 	return []string{
-		resistor.FormatOhms(n.Ohms) + " is not a standard value (E24 or E96)",
+		resistor.FormatOhms(n.Ohms) + " is not a standard value (E24 or E192)",
 		"nearest E24: " + formatAlternatives(n.NearestE24),
 		"nearest E96: " + formatAlternatives(n.NearestE96),
+		"nearest E192: " + formatAlternatives(n.NearestE192),
 	}
 }
 
@@ -69,7 +81,8 @@ func formatAlternatives(values []float64) string {
 }
 
 // WriteText prints a line for each marking: its bands, or its SMD code and form, then the tolerance it
-// states, if any. Then, for a value that is not standard, it says so and prints the nearest ones.
+// states, if any. Then it notes a value found only in E192, or says that a value is not standard and
+// prints the nearest ones.
 func (r Result) WriteText(w io.Writer) error {
 	lines := make([]string, 0, len(r.ColorBands)+len(r.SMD))
 
@@ -89,6 +102,10 @@ func (r Result) WriteText(w io.Writer) error {
 		}
 
 		lines = append(lines, c.Text+" ("+note+")")
+	}
+
+	if r.E192Only {
+		lines = append(lines, resistor.FormatOhms(r.Ohms)+" is an E192 value, usually sold only at ±0.5% or tighter")
 	}
 
 	if r.NonStandard != nil {
@@ -127,8 +144,10 @@ Also shows the 3-digit, 4-digit and EIA-96 SMD codes, leaving out one that
 cannot state the value exactly. EIA-96 states ±1%, so it is left out with any
 other --tolerance. The 3- and 4-digit codes state no tolerance.
 
-A value in neither the E24 nor the E96 series is still encoded as typed, and
-is followed by a note and the nearest value of each series.`,
+A value in neither the E24 nor the E192 series is still encoded as typed, and
+is followed by a note and the nearest E24, E96 and E192 values. A value in E192
+but in neither E24 nor E96 is standard, and is noted as usually sold only at
+±0.5% or tighter.`,
 		Examples: []string{
 			"encode 4700",
 			"encode 4.7k",
@@ -164,10 +183,13 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 		return Result{}, fmt.Errorf("value %q: %w", in.Value, err)
 	}
 
-	return Result{ColorBands: markings, SMD: codes, NonStandard: nonStandard(ohms)}, nil
+	e192Only, nonStandard := classify(ohms)
+
+	return Result{ColorBands: markings, SMD: codes, E192Only: e192Only, NonStandard: nonStandard, Ohms: ohms}, nil
 }
 
-var errValue = errors.New("not a resistance: type ohms as 4700, 4.7k or 4k7")
+var errValue = errors.New("not a resistance: type ohms as 4700, with a prefix k, M or G (4.7k), " +
+	"or with the prefix or R as the decimal point (4k7, 4R7)")
 
 var (
 	// a number, then an optional prefix: 4700, 4.7k.
@@ -176,7 +198,8 @@ var (
 	infixed = regexp.MustCompile(`^(\d*)([RkKMG])(\d+)$`)
 )
 
-var errFigures = errors.New("more significant figures than a marking can state")
+var errFigures = fmt.Errorf(
+	"more significant figures than a marking can state: use at most %d, as in 4750 or 4.75k", resistor.MaxFigures)
 
 // parse reads a value in ohms.
 func parse(value string) (float64, error) {

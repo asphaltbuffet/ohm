@@ -51,8 +51,9 @@ func Decode(bands ...string) ([]resistor.Reading, error) {
 		readings = append(readings, second)
 	}
 
+	// report the typed order, so that the band numbers are the user's
 	if len(readings) == 0 {
-		return nil, reversedErr
+		return nil, typedErr
 	}
 
 	return readings, nil
@@ -97,7 +98,12 @@ func parse(tokens []string) ([]color, error) {
 	for _, token := range tokens {
 		c, ok := lookup(token)
 		if !ok {
-			return nil, fmt.Errorf("%w %q: %s", ErrBandColor, token, acceptedColors())
+			accepted := acceptedColors()
+			if strings.ContainsAny(token, " -,_/") {
+				accepted = "put a space between bands, without quotes, or join their codes (yevtrd); " + accepted
+			}
+
+			return nil, fmt.Errorf("%w %q: %s", ErrBandColor, token, accepted)
 		}
 
 		bands = append(bands, c)
@@ -113,7 +119,7 @@ const base = 10
 func read(bands []color) (resistor.Reading, error) {
 	roles, ok := layout(len(bands))
 	if !ok {
-		return resistor.Reading{}, ErrBandCodeLength
+		return resistor.Reading{}, lengthError(len(bands))
 	}
 
 	var reading resistor.Reading
@@ -122,11 +128,11 @@ func read(bands []color) (resistor.Reading, error) {
 		if !roles[i].allows(c) {
 			// a lone band that is not black is too few bands, not a color out of place
 			if roles[i] == zeroOhm {
-				return resistor.Reading{}, ErrBandCodeLength
+				return resistor.Reading{}, lengthError(len(bands))
 			}
 
-			return resistor.Reading{}, fmt.Errorf(
-				"%q as %s: %w", strings.ToUpper(c.codes[0]), roles[i], ErrBandPosition)
+			return resistor.Reading{}, fmt.Errorf("%w: band %d %q cannot be a %s: use %s",
+				ErrBandPosition, i+1, c.name(), roles[i], strings.Join(roles[i].colorNames(), ", "))
 		}
 
 		switch roles[i] {
@@ -147,6 +153,10 @@ func read(bands []color) (resistor.Reading, error) {
 	}
 
 	return reading, nil
+}
+
+func lengthError(count int) error {
+	return fmt.Errorf("%w: got %d, use 3 to 6 bands, or a single black band for 0 Ω", ErrBandCodeLength, count)
 }
 
 func sameColors(a, b []color) bool {

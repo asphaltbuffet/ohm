@@ -1,6 +1,7 @@
 package decode_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/asphaltbuffet/sealeye/sealeyetest"
@@ -101,11 +102,44 @@ func TestDecode(t *testing.T) {
 		{"unknown single name", "decode teal", 1, "", `unknown color "teal"`},
 		{"mistyped single name", "decode purpel", 1, "", `unknown color "purpel"`},
 		{"separators in one argument", "decode ye-vt-rd", 1, "", `unknown color "ye-vt-rd"`},
+		{"separators say how to type bands", "decode ye-vt-rd", 1, "", "put a space between bands, without quotes"},
+		{
+			"quoted bands say how to type them",
+			`decode "yellow violet red"`,
+			1,
+			"",
+			"put a space between bands, without quotes",
+		},
 		{"unknown joined code", "decode yevtzz", 1, "", `unknown color "zz"`},
 		{"error lists accepted colors", "decode teal", 1, "", "blue (bu)"},
 		{"one color that is not black", "decode gold", 1, "", "invalid length"},
 		{"empty marking", `decode ""`, 1, "", `color bands "": invalid length`},
 		{"unknown color", "decode yellow violet teal", 1, "", "unknown color"},
+		{
+			"bad smd code says what is accepted",
+			"decode 01c",
+			1,
+			"",
+			`smd code "01c": invalid input: use 3 or 4 digits (472), R as the decimal point (4R7), ` +
+				`or EIA-96, 01 to 96 then one of Z Y X S A B H C D E F in capitals (01C)`,
+		},
+		{"smd value too large", "decode " + strings.Repeat("9", 400) + "R", 1, "", "invalid input: use 3 or 4 digits"},
+		{"mistyped color with a digit", "decode ye11ow", 1, "", "color names and codes have no digits"},
+		{"digit in one of several bands", "decode yellow violet rd2", 2, "", `"rd2" has a digit`},
+		{
+			"color that no end accepts",
+			"decode gold red red pink",
+			1,
+			"",
+			`band 1 "gold" cannot be a digit: use black, brown, red, orange, yellow, green, blue, violet, grey, white`,
+		},
+		{
+			"wrong band count says what is accepted",
+			"decode red red",
+			1,
+			"",
+			`color bands "red red": invalid length: got 2, use 3 to 6 bands, or a single black band for 0 Ω`,
+		},
 		{"no marking", "decode", 2, "", "<marking>"},
 		{"removed axial flag", "decode --axial yellow violet red", 2, "", "unknown flag --axial"},
 		{"removed smd flag", "decode --smd 472", 2, "", "unknown flag --smd"},

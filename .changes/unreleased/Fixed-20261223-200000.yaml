@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`ohm decode` reads 4-digit SMD codes such as `4701`, and rejects malformed markings with an error that names the input instead of panicking.'
+time: 2026-12-23T20:00:00-05:00
+custom:
+    Issue: '#12'

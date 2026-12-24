@@ -16,21 +16,47 @@ Decode the value of a resistor from its color bands or SMD code.
 
 ## Usage
 
-`ohm decode <marking>` prints the value of a resistor from its color bands or its SMD code. It works out which one
-you gave it: SMD codes contain digits, color names do not.
+`ohm decode <marking>` prints the value of a resistor, plus any tolerance and TCR its marking states, from its color bands or its
+SMD code. It works out which one you gave it: SMD codes contain digits, color names do not.
 
 ```console
 $ ohm decode 472
 4.7 kΩ
 $ ohm decode yellow violet red
-4.7 kΩ
+4.7 kΩ ±20%
 $ ohm decode --no-humanize 4R7
 4.7 Ω
 $ ohm decode --json yellow violet red gold
 {
-  "ohms": 4700
+  "ohms": 4700,
+  "tolerance": 5
 }
 ```
+
+### Typing colors
+
+Give the bands in order, in any case, as full names, two-letter codes or joined codes. All three print the same value:
+
+```console
+$ ohm decode yellow violet red
+4.7 kΩ ±20%
+$ ohm decode ye vt rd
+4.7 kΩ ±20%
+$ ohm decode yevtrd
+4.7 kΩ ±20%
+```
+
+A single `black` (or `bk`) band is a 0 Ω resistor.
+
+| Color  | Code | Color            | Code       |
+|--------|------|------------------|------------|
+| black  | `bk` | violet, purple   | `vt`, `pu` |
+| brown  | `bn` | grey, slate      | `gy`       |
+| red    | `rd` | white            | `wh`       |
+| orange | `og` | gold             | `gd`       |
+| yellow | `ye` | silver           | `sv`       |
+| green  | `gn` | pink             | `pk`       |
+| blue   | `bu` |                  |            |
 
 ## Development
 

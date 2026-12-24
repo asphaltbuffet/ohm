@@ -40,19 +40,18 @@ func New(ss ...string) (*Resistor, error) {
 	)
 
 	if len(ss) == 1 {
-		// if only one argument is passed, assume it is a color code string with abbreviations
-		tokens = Tokenize(ss[0])
+		tokens = bandTokens(ss[0])
 	} else {
 		tokens = ss
 	}
 
 	if tokens == nil {
-		return nil, fmt.Errorf("tokenized %v: %w", tokens, ErrBandCodeLength)
+		return nil, ErrBandCodeLength
 	}
 
 	bands, err := convertToBands(tokens) // this only validates inputs are colors
 	if err != nil {
-		return nil, fmt.Errorf("convert to bands: %w", err)
+		return nil, err
 	}
 
 	rev := false
@@ -71,12 +70,39 @@ func New(ss ...string) (*Resistor, error) {
 	return &Resistor{IsReversed: rev, Bands: bands}, nil
 }
 
+// bandTokens reads a lone argument as one color name, or else as joined two-letter codes. Text
+// that is mostly not codes is a mistyped name: it stays whole, so the error can name it.
+func bandTokens(s string) []string {
+	if s == "" {
+		return nil
+	}
+
+	if GetColor(s) != None {
+		return []string{s}
+	}
+
+	tokens := Tokenize(s)
+	colors := 0
+
+	for _, t := range tokens {
+		if GetColor(t) != None {
+			colors++
+		}
+	}
+
+	if colors*2 <= len(tokens) {
+		return []string{s}
+	}
+
+	return tokens
+}
+
 func convertToBands(tokens []string) ([]Band, error) {
 	var bands []Band
 	for _, token := range tokens {
 		c := GetColor(token)
 		if c == None {
-			return nil, fmt.Errorf("convert %q to band: %w", token, ErrBandColor)
+			return nil, fmt.Errorf("%w %q: %s", ErrBandColor, token, acceptedColors)
 		}
 
 		bands = append(bands, ColorToBand(c))
@@ -113,6 +139,9 @@ func (r Resistor) Value() (float64, error) {
 	}
 
 	switch len(r.Bands) {
+	case Axial1Band:
+		return 0, nil
+
 	case Axial3Band, Axial4Band:
 		return (r.Bands[0].SigFig*10 + r.Bands[1].SigFig) * r.Bands[2].Multiplier, nil
 
@@ -126,34 +155,33 @@ func (r Resistor) Value() (float64, error) {
 	}
 }
 
-// TCR returns the temperature coefficient of resistance in ppm/K.
+// TCR returns the temperature coefficient of resistance in ppm/K, or 0 if the bands state none.
 func (r Resistor) TCR() int {
-	if len(r.Bands) < Axial5Band {
+	// only the 6th band states a TCR
+	if len(r.Bands) != Axial6Band {
 		return 0
 	}
 
-	// TODO: this will be inaccurate for 7-band resistors
-	return r.Bands[len(r.Bands)-1].TCR
+	return r.Bands[5].TCR
 }
 
 func (r Resistor) Type() resistor.Marking {
 	return resistor.Marking(len(r.Bands))
 }
 
-// Tolerance of the resistor value as ±%.
+// Tolerance of the resistor value as ±%, or 0 if the bands state none.
 func (r Resistor) Tolerance() float64 {
-	var t float64
-
 	switch len(r.Bands) {
-	case Axial4Band:
-		t = r.Bands[3].Tolerance
-	case Axial5Band, Axial6Band:
-		t = r.Bands[4].Tolerance
-	default:
+	case Axial3Band:
+		// no tolerance band means ±20% by the standard
 		return DefaultTolerance
+	case Axial4Band:
+		return r.Bands[3].Tolerance
+	case Axial5Band, Axial6Band:
+		return r.Bands[4].Tolerance
+	default:
+		return 0
 	}
-
-	return t
 }
 
 func validateBandOrder(b []Band) error {

@@ -47,7 +47,7 @@ func TestParse(t *testing.T) {
 		wantErr error
 	}{
 		{"empty", args{[]string{}}, nil, axial.ErrBandCodeLength},
-		{"one char", args{[]string{"B"}}, nil, axial.ErrBandCodeLength}, // can't tokenize odd number of characters
+		{"one char", args{[]string{"B"}}, nil, axial.ErrBandColor},
 		{
 			"zero ohm",
 			args{[]string{"BK"}},
@@ -114,6 +114,14 @@ func TestParse(t *testing.T) {
 			require.ErrorIs(t, err, tt.wantErr)
 			assert.Equal(t, tt.want, got)
 		})
+	}
+}
+
+func TestPrintedCodesAreAccepted(t *testing.T) {
+	t.Parallel()
+
+	for c := axial.Black; c <= axial.Pink; c++ {
+		assert.Equal(t, c, axial.GetColor(axial.ColorToBand(c).Code), c)
 	}
 }
 

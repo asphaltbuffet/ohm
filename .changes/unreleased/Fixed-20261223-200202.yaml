@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`ohm decode` accepts a single color name such as `black`, no longer panics on `bk`, takes every printed color code (blue is `bu`, not `BL`), and names an unknown color along with the accepted ones.'
+time: 2026-12-23T20:02:02-05:00
+custom:
+    Issue: '#13'

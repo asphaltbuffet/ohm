@@ -1,0 +1,3 @@
+kind: Added
+body: '`encode` shows color bands in their colors on a terminal, and help and error messages are styled'
+time: 2026-12-24T16:24:02.092229914-05:00

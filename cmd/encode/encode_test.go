@@ -1,6 +1,7 @@
 package encode_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/asphaltbuffet/sealeye/sealeyetest"
@@ -106,6 +107,7 @@ func TestEncode(t *testing.T) {
 				"4.5 Ω is not a standard value (E24 or E96)\nnearest E24: 4.3 Ω or 4.7 Ω\nnearest E96: 4.53 Ω\n",
 			"",
 		},
+		{"too small to tell from zero", "encode 0." + strings.Repeat("0", 349) + "1", 1, "", "not a resistance"},
 		{"nothing can", "encode 1000G", 1, "", "no 4- or 5-band marking states this value exactly"},
 		{"not rounded to fit", "encode 4700.0000000000001", 1, "", "more significant figures"},
 		{"not rounded to fit with a prefix", "encode 4k7000000000000000001", 1, "", "more significant figures"},

@@ -199,7 +199,8 @@ func parse(value string) (float64, error) {
 
 	// parsing the exponent with the number, rather than multiplying, keeps the value exact
 	ohms, err := strconv.ParseFloat(number+"e"+exponents[prefix], 64)
-	if err != nil {
+	// a value too small for a float parses as zero, which would be a different value
+	if err != nil || (ohms == 0 && strings.Trim(number, "0.") != "") {
 		return 0, errValue
 	}
 

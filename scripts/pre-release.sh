@@ -15,7 +15,8 @@ case ${1:-} in
 esac
 
 # changie would succeed here and write an empty version.
-compgen -G '.changes/unreleased/*.yaml' >/dev/null ||
+fragments=(.changes/unreleased/*.yaml)
+[ -e "${fragments[0]}" ] ||
     fail "no fragments in .changes/unreleased; describe the changes with 'changie new'"
 
 # Another version now would leave this one's changes out of every release on GitHub.

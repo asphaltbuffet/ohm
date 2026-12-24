@@ -124,7 +124,7 @@ A single `black` (or `bk`) band is a 0 Ω resistor.
 | brown  | `bn` | grey, slate      | `gy`       |
 | red    | `rd` | white            | `wh`       |
 | orange | `og` | gold             | `gd`       |
-| yellow | `ye` | silver           | `sv`       |
+| yellow | `ye` | silver           | `sr`, `sv` |
 | green  | `gn` | pink             | `pk`       |
 | blue   | `bu` |                  |            |
 

@@ -76,7 +76,8 @@ func NewCommand() sealeye.CommandOrGroup {
 Type color bands in order, as full names (yellow violet red), two-letter codes
 (ye vt rd) or joined codes (yevtrd). Case does not matter. The codes are:
 bk black, bn brown, rd red, og orange, ye yellow, gn green, bu blue,
-vt violet (or pu), gy grey (or slate), wh white, gd gold, sv silver, pk pink.
+vt violet (or pu), gy grey (or slate), wh white, gd gold, sr silver (or sv),
+pk pink.
 
 Bands that are valid read from either end are shown both ways, as typed first.
 Bands that are only valid backwards are decoded that way and marked as reversed.

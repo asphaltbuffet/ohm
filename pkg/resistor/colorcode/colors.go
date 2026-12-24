@@ -33,7 +33,7 @@ var colors = []color{
 	{[]string{"grey", "slate"}, []string{"gy"}, 8, 100_000_000, 0.01, 1},
 	{[]string{"white"}, []string{"wh"}, 9, 1_000_000_000, 0, 0},
 	{[]string{"gold"}, []string{"gd"}, noDigit, 0.1, 5, 0},
-	{[]string{"silver"}, []string{"sv"}, noDigit, 0.01, 10, 0},
+	{[]string{"silver"}, []string{"sr", "sv"}, noDigit, 0.01, 10, 0},
 	{[]string{"pink"}, []string{"pk"}, noDigit, 0.001, 0, 0},
 }
 

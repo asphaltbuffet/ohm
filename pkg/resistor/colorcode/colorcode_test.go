@@ -43,6 +43,8 @@ func TestDecode(t *testing.T) {
 		{"joined codes", "BKBUBKSVSV", readings{{Ohms: 0.6, Tolerance: 10}}, nil},
 		{"only valid reversed", "SVSVBKBUBK", readings{{Ohms: 0.6, Tolerance: 10, Reversed: true}}, nil},
 		{"separate codes", "BK BU BK SV SV", readings{{Ohms: 0.6, Tolerance: 10}}, nil},
+		{"joined SR codes", "bkbubkSrsR", readings{{Ohms: 0.6, Tolerance: 10}}, nil},
+		{"separate SR codes", "bk bu bk sr SR", readings{{Ohms: 0.6, Tolerance: 10}}, nil},
 
 		{"no bands", "", nil, colorcode.ErrBandCodeLength},
 		{"one band that is not black", "gd", nil, colorcode.ErrBandCodeLength},
@@ -100,7 +102,7 @@ func TestDecodeColorNames(t *testing.T) {
 		{[]string{"grey", "gy", "slate"}, 1_000_000_000},
 		{[]string{"white", "wh"}, 10_000_000_000},
 		{[]string{"gold", "gd"}, 1},
-		{[]string{"silver", "sv"}, 0.1},
+		{[]string{"silver", "sr", "sv"}, 0.1},
 		{[]string{"pink", "pk"}, 0.01},
 	}
 
@@ -120,7 +122,17 @@ func TestDecodeTolerances(t *testing.T) {
 	t.Parallel()
 
 	tests := map[string]float64{
-		"bn": 1, "rd": 2, "og": 0.05, "ye": 0.02, "gn": 0.5, "bu": 0.25, "vt": 0.1, "gy": 0.01, "gd": 5, "sv": 10,
+		"bn": 1,
+		"rd": 2,
+		"og": 0.05,
+		"ye": 0.02,
+		"gn": 0.5,
+		"bu": 0.25,
+		"vt": 0.1,
+		"gy": 0.01,
+		"gd": 5,
+		"sr": 10,
+		"sv": 10,
 	}
 
 	for color, want := range tests {
@@ -154,4 +166,5 @@ func TestDecodeErrorListsAcceptedColors(t *testing.T) {
 	require.ErrorContains(t, err, `"teal"`)
 	require.ErrorContains(t, err, "violet or purple (vt, pu)")
 	require.ErrorContains(t, err, "grey or slate (gy)")
+	require.ErrorContains(t, err, "silver (sr, sv)")
 }

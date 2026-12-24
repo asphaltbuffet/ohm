@@ -11,7 +11,7 @@
 
 </div>
 
-Decode the value of a resistor from its color bands or SMD code.
+Decode the value of a resistor from its color bands or SMD code, and encode a value as color bands.
 
 
 ## Usage
@@ -91,6 +91,78 @@ A single `black` (or `bk`) band is a 0 Ω resistor.
 | yellow | `ye` | silver           | `sv`       |
 | green  | `gn` | pink             | `pk`       |
 | blue   | `bu` |                  |            |
+
+### Encoding a value
+
+`ohm encode <value>` prints the color bands and SMD codes that state a value. Type it in ohms (`4700`), with a prefix (`4.7k`) or with
+the prefix as the decimal point (`4k7`). The prefixes are `k`, `M` and `G`, and `R` marks ohms (`4R7`).
+
+```console
+$ ohm encode 4k7
+yellow violet red gold (±5%)
+yellow violet black brown brown (±1%)
+472 (3-digit)
+4701 (4-digit)
+$ ohm encode 4.7k --tolerance 20
+yellow violet red (±20%)
+472 (3-digit)
+4701 (4-digit)
+$ ohm encode 10k --tolerance 1
+brown black orange brown (±1%)
+brown black black red brown (±1%)
+103 (3-digit)
+1002 (4-digit)
+01C (EIA-96, ±1%)
+$ ohm encode 0
+black
+000 (3-digit)
+0000 (4-digit)
+$ ohm encode --json 4700 --tolerance 20
+{
+  "color_bands": [
+    {
+      "bands": [
+        "yellow",
+        "violet",
+        "red"
+      ],
+      "tolerance": 20
+    }
+  ],
+  "smd": [
+    {
+      "code": "472",
+      "form": "3-digit"
+    },
+    {
+      "code": "4701",
+      "form": "4-digit"
+    }
+  ]
+}
+```
+
+By default you get the 4-band marking at ±5% and the 5-band marking at ±1%, leaving out one that cannot state the value
+exactly (`4k75` needs 5 bands). `--tolerance` (`-t`) shows both at that tolerance, except `20`, which is stated by 3
+bands. A value says nothing about the temperature coefficient, so there is no 6-band output.
+
+The 3-digit, 4-digit and EIA-96 SMD codes follow, leaving out one that cannot state the value exactly (`4700` is not an
+E96 value, so it has no EIA-96 code). EIA-96 states ±1%, so any other `--tolerance` leaves it out. The 3- and 4-digit
+codes state no tolerance. A value that no color bands can state may still have a code (`ohm encode 4750 -t 20`).
+
+A value in neither the E24 nor the E96 series is encoded as typed, never swapped for another, and followed by the
+nearest value of each series, or both neighbors if it is halfway between them:
+
+```console
+$ ohm encode 5k
+green black red gold (±5%)
+green black black brown brown (±1%)
+502 (3-digit)
+5001 (4-digit)
+5 kΩ is not a standard value (E24 or E96)
+nearest E24: 5.1 kΩ
+nearest E96: 4.99 kΩ
+```
 
 ## Development
 

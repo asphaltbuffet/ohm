@@ -1,0 +1,5 @@
+kind: Added
+body: '`ohm encode` also shows the 3-digit, 4-digit and EIA-96 SMD codes that state the value exactly.'
+time: 2026-12-24T01:00:00-05:00
+custom:
+    Issue: '#18'

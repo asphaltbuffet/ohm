@@ -1,0 +1,5 @@
+kind: Added
+body: '`ohm encode <value>` shows the color bands that state a value, typed as `4700`, `4.7k` or `4k7`. `--tolerance` chooses the bands shown.'
+time: 2026-12-24T00:00:00-05:00
+custom:
+    Issue: '#17'

@@ -28,5 +28,6 @@ Turn a value into the **Marking** that states it.
 _Avoid_: Reverse lookup
 
 **Standard value**:
-A value that belongs to an E-series, and so can be bought as a real part.
+A value that belongs to the E24 or E96 series, in any decade, and so is commonly sold as a real part. The E3, E6 and
+E12 values are all in E24, and the E48 values are all in E96. A value found only in E192 does not count.
 _Avoid_: Preferred value, nominal value

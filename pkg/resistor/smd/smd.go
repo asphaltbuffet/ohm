@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -11,6 +12,11 @@ import (
 )
 
 var ErrInvalidInput = errors.New("invalid input")
+
+var (
+	decimalCode = regexp.MustCompile(`^([0-9]+R[0-9]*|R[0-9]+)$`)
+	digitCode   = regexp.MustCompile(`^[0-9]{3,4}$`)
+)
 
 var _ resistor.Resistor = new(Resistor)
 
@@ -20,62 +26,42 @@ type Resistor struct {
 	RType     resistor.Marking `json:"type"`
 }
 
+// New reads a 3-digit, 4-digit, R decimal or zero-ohm SMD code.
 func New(s string) (*Resistor, error) {
-	const standardMaxLength = 3
+	const precisionLength = 4
 
 	var d float64
 	var m int
 	var err error
 
-	var t resistor.Marking
+	t := resistor.SMDStandard
 
 	switch {
-	case len(s) == 0:
-		return nil, ErrInvalidInput
+	case s == "0", s == "00":
+		// zero ohm, like 000 and 0000, which are read as digit codes
 
-	case s == "0", s == "00", s == "000":
-		t = resistor.SMDStandard
-		d = 0
-		m = 0
-
-	case s == "0000":
-		t = resistor.SMDPrecision
-		d = 0
-		m = 0
-
-	case strings.Contains(s, "R"):
-		t = resistor.SMDStandard
-		m = 0
-
+	case decimalCode.MatchString(s):
 		d, err = strconv.ParseFloat(strings.Replace(s, "R", ".", 1), 64)
-		if err != nil {
-			return nil, fmt.Errorf("digits %q: %w", s, err)
+
+	case digitCode.MatchString(s):
+		// the last digit is the power of ten, the ones before it are significant
+		last := len(s) - 1
+
+		if len(s) == precisionLength {
+			t = resistor.SMDPrecision
 		}
 
-	case len(s) < standardMaxLength:
-		t = resistor.SMDStandard
-		m = 0
-
-		d, err = strconv.ParseFloat(s, 64)
-		if err != nil {
-			return nil, fmt.Errorf("digits %q: %w", s[:2], err)
-		}
-
-	case len(s) == standardMaxLength:
-		t = resistor.SMDStandard
-
-		d, err = strconv.ParseFloat(s[:2], 64)
-		if err != nil {
-			return nil, fmt.Errorf("digits %q: %w", s[:2], err)
-		}
-
-		m, err = strconv.Atoi(s[2:])
-		if err != nil {
-			return nil, fmt.Errorf("multiplier %q: %w", s[2:], err)
+		d, err = strconv.ParseFloat(s[:last], 64)
+		if err == nil {
+			m, err = strconv.Atoi(s[last:])
 		}
 
 	default:
-		return nil, ErrInvalidInput
+		err = ErrInvalidInput
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("smd code %q: %w", s, err)
 	}
 
 	return &Resistor{Digits: d, MultPower: m, RType: t}, nil

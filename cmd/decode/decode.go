@@ -84,7 +84,12 @@ func parse(marking []string) (resistor.Resistor, error) {
 		return smd.New(marking[0])
 	}
 
-	return axial.New(marking...)
+	r, err := axial.New(marking...)
+	if err != nil {
+		return nil, fmt.Errorf("color bands %q: %w", strings.Join(marking, " "), err)
+	}
+
+	return r, nil
 }
 
 // isSMD reports whether the marking has a digit, which SMD codes do and color names do not.

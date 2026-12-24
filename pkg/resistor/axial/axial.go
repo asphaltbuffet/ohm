@@ -47,7 +47,7 @@ func New(ss ...string) (*Resistor, error) {
 	}
 
 	if tokens == nil {
-		return nil, fmt.Errorf("tokenized %v: %w", tokens, ErrBandCodeLength)
+		return nil, ErrBandCodeLength
 	}
 
 	bands, err := convertToBands(tokens) // this only validates inputs are colors

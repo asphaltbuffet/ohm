@@ -112,8 +112,20 @@ func TestDecode(t *testing.T) {
 		},
 		{"unknown joined code", "decode yevtzz", 1, "", `unknown color "zz"`},
 		{"error lists accepted colors", "decode teal", 1, "", "blue (bu)"},
-		{"one color that is not black", "decode gold", 1, "", "invalid length"},
-		{"empty marking", `decode ""`, 1, "", `color bands "": invalid length`},
+		{
+			"one color that is not black",
+			"decode gold",
+			1,
+			"",
+			"got 1, use 3 to 6 bands, or a single black band for 0 Ω",
+		},
+		{
+			"empty marking",
+			`decode ""`,
+			1,
+			"",
+			`color bands "": invalid length: got 0, use 3 to 6 bands, or a single black band for 0 Ω`,
+		},
 		{"unknown color", "decode yellow violet teal", 1, "", "unknown color"},
 		{
 			"bad smd code says what is accepted",
@@ -139,6 +151,22 @@ func TestDecode(t *testing.T) {
 			1,
 			"",
 			`color bands "red red": invalid length: got 2, use 3 to 6 bands, or a single black band for 0 Ω`,
+		},
+		{
+			"neither end valid reports the typed tolerance",
+			"decode rd rd og PK",
+			1,
+			"",
+			`band 4 "pink" cannot be a tolerance: use brown, red, orange, yellow, green, blue, violet, grey, ` +
+				`gold, silver`,
+		},
+		{
+			"neither end valid reports the typed first band",
+			"decode pink red red gold",
+			1,
+			"",
+			`band 1 "pink" cannot be a digit: use black, brown, red, orange, yellow, green, blue, violet, ` +
+				`grey, white`,
 		},
 		{"no marking", "decode", 2, "", "<marking>"},
 		{"removed axial flag", "decode --axial yellow violet red", 2, "", "unknown flag --axial"},

@@ -4,17 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strconv"
-	"strings"
+
+	"github.com/asphaltbuffet/ohm/pkg/resistor"
 )
 
 var (
 	ErrInexpressible = errors.New("marking states this value exactly")
 	ErrTolerance     = errors.New("no color bands state this tolerance")
 )
-
-// MaxFigures is the most significant figures that color bands state.
-const MaxFigures = 3
 
 // Marking is the color bands that state a value, in order, by their full names. A zero Tolerance
 // means the bands state none.
@@ -80,7 +77,7 @@ func Encode(ohms, tolerance float64) ([]Marking, error) {
 // they cannot state the value exactly.
 func write(ohms float64, count int, tol float64) ([]string, bool) {
 	roles, ok := layout(count)
-	if !ok || !(ohms > 0) || math.IsInf(ohms, 1) {
+	if !ok {
 		return nil, false
 	}
 
@@ -92,17 +89,10 @@ func write(ohms float64, count int, tol float64) ([]string, bool) {
 		}
 	}
 
-	// the shortest decimal form of the value, as 4.7e+03, gives its digits without rounding
-	mantissa, exponent, _ := strings.Cut(strconv.FormatFloat(ohms, 'e', -1, 64), "e")
-	digits := strings.Replace(mantissa, ".", "", 1)
-
-	power, err := strconv.Atoi(exponent)
-	if err != nil || len(digits) > figures {
+	digits, power, ok := resistor.Split(ohms, figures)
+	if !ok {
 		return nil, false
 	}
-
-	digits += strings.Repeat("0", figures-len(digits))
-	power -= figures - 1
 
 	multiplierBand, ok := multiplierColor(math.Pow10(power))
 	if !ok {

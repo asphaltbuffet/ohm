@@ -12,9 +12,9 @@ import (
 func TestEncode(t *testing.T) {
 	t.Parallel()
 
-	three := func(code string) smd.Code { return smd.Code{Code: code, Form: smd.ThreeDigit} }
-	four := func(code string) smd.Code { return smd.Code{Code: code, Form: smd.FourDigit} }
-	eia := func(code string) smd.Code { return smd.Code{Code: code, Form: smd.EIA96, Tolerance: 1} }
+	three := func(code string) smd.Code { return smd.Code{Text: code, Form: smd.ThreeDigit} }
+	four := func(code string) smd.Code { return smd.Code{Text: code, Form: smd.FourDigit} }
+	eia := func(code string) smd.Code { return smd.Code{Text: code, Form: smd.EIA96, Tolerance: 1} }
 
 	tests := []struct {
 		name      string
@@ -47,10 +47,10 @@ func TestEncode(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 
 			for _, c := range got {
-				reading, err := smd.Decode(c.Code)
+				reading, err := smd.Decode(c.Text)
 
 				require.NoError(t, err)
-				assert.InDelta(t, tt.ohms, reading.Ohms, 0, "code %s", c.Code)
+				assert.InDelta(t, tt.ohms, reading.Ohms, 0, "code %s", c.Text)
 			}
 		})
 	}

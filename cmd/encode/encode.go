@@ -13,6 +13,7 @@ import (
 	"github.com/asphaltbuffet/sealeye"
 	"github.com/dustin/go-humanize"
 
+	"github.com/asphaltbuffet/ohm/pkg/resistor"
 	"github.com/asphaltbuffet/ohm/pkg/resistor/colorcode"
 	"github.com/asphaltbuffet/ohm/pkg/resistor/smd"
 )
@@ -24,16 +25,16 @@ type input struct {
 
 // Result is the markings that state a value.
 type Result struct {
-	Markings []colorcode.Marking `json:"markings,omitempty"`
-	SMD      []smd.Code          `json:"smd,omitempty"`
+	ColorBands []colorcode.Marking `json:"color_bands,omitempty"`
+	SMD        []smd.Code          `json:"smd,omitempty"`
 }
 
 // WriteText prints a line for each marking: its bands, or its SMD code and form, then the tolerance it
 // states, if any.
 func (r Result) WriteText(w io.Writer) error {
-	lines := make([]string, 0, len(r.Markings)+len(r.SMD))
+	lines := make([]string, 0, len(r.ColorBands)+len(r.SMD))
 
-	for _, m := range r.Markings {
+	for _, m := range r.ColorBands {
 		line := strings.Join(m.Bands, " ")
 		if m.Tolerance != 0 {
 			line += " (" + percent(m.Tolerance) + ")"
@@ -48,7 +49,7 @@ func (r Result) WriteText(w io.Writer) error {
 			note += ", " + percent(c.Tolerance)
 		}
 
-		lines = append(lines, c.Code+" ("+note+")")
+		lines = append(lines, c.Text+" ("+note+")")
 	}
 
 	for _, line := range lines {
@@ -116,7 +117,7 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 		return Result{}, fmt.Errorf("value %q: %w", in.Value, err)
 	}
 
-	return Result{Markings: markings, SMD: codes}, nil
+	return Result{ColorBands: markings, SMD: codes}, nil
 }
 
 var errValue = errors.New("not a resistance: type ohms as 4700, 4.7k or 4k7")
@@ -143,7 +144,7 @@ func parse(value string) (float64, error) {
 	}
 
 	// checked on the text, since converting to a float can round extra figures away
-	if len(strings.Trim(strings.Replace(number, ".", "", 1), "0")) > colorcode.MaxFigures {
+	if len(strings.Trim(strings.Replace(number, ".", "", 1), "0")) > resistor.MaxFigures {
 		return 0, errFigures
 	}
 

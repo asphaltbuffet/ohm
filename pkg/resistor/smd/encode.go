@@ -2,9 +2,10 @@ package smd
 
 import (
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
+
+	"github.com/asphaltbuffet/ohm/pkg/resistor"
 )
 
 // Form is a way of writing an SMD code.
@@ -19,7 +20,7 @@ const (
 
 // Code is an SMD code. A zero tolerance means the code states none.
 type Code struct {
-	Code      string  `json:"code"`
+	Text      string  `json:"code"`
 	Form      Form    `json:"form"`
 	Tolerance float64 `json:"tolerance,omitempty"`
 }
@@ -27,7 +28,7 @@ type Code struct {
 const (
 	// the significant figures of the two digit codes.
 	threeDigitFigures = 2
-	fourDigitFigures  = 3
+	fourDigitFigures  = resistor.MaxFigures
 	// the largest power of ten a digit code can state, being a single digit.
 	maxDigitPower = 9
 )
@@ -38,16 +39,16 @@ func Encode(ohms, tolerance float64) []Code {
 	var codes []Code
 
 	if code, ok := writeDigits(ohms, threeDigitFigures); ok {
-		codes = append(codes, Code{Code: code, Form: ThreeDigit})
+		codes = append(codes, Code{Text: code, Form: ThreeDigit})
 	}
 
 	if code, ok := writeDigits(ohms, fourDigitFigures); ok {
-		codes = append(codes, Code{Code: code, Form: FourDigit})
+		codes = append(codes, Code{Text: code, Form: FourDigit})
 	}
 
 	if tolerance == 0 || tolerance == eia96Tolerance {
 		if code, ok := writeEIA96(ohms); ok {
-			codes = append(codes, Code{Code: code, Form: EIA96, Tolerance: eia96Tolerance})
+			codes = append(codes, Code{Text: code, Form: EIA96, Tolerance: eia96Tolerance})
 		}
 	}
 
@@ -70,17 +71,15 @@ func writeDigits(ohms float64, figures int) (string, bool) {
 		return strings.Repeat("0", length), true
 	}
 
-	lowest := math.Pow10(figures - 1)
+	digits, power, ok := resistor.Split(ohms, figures)
+	if !ok {
+		return "", false
+	}
 
-	for power := range maxDigitPower + 1 {
-		digits := math.Round(ohms / math.Pow10(power))
-		if digits < lowest || digits >= lowest*10 {
-			continue
-		}
+	if power >= 0 && power <= maxDigitPower {
+		code := digits + strconv.Itoa(power)
 
-		if code := strconv.Itoa(int(digits)) + strconv.Itoa(power); states(code, ohms) {
-			return code, true
-		}
+		return code, states(code, ohms)
 	}
 
 	for places := 1; places <= figures; places++ {

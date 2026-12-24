@@ -119,7 +119,7 @@ black
 0000 (4-digit)
 $ ohm encode --json 4700 --tolerance 20
 {
-  "markings": [
+  "color_bands": [
     {
       "bands": [
         "yellow",

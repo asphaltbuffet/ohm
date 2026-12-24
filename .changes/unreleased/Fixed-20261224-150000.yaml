@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`ohm decode` accepts `sr`, the IEC 60757:2021 code for silver, and lists it first. `sv` still works.'
-time: 2026-12-24T15:00:00Z
-custom:
-    Issue: '#25'

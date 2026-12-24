@@ -1,5 +1,0 @@
-kind: Added
-body: '`ohm --help` shows an example of `decode` and `encode`.'
-time: 2026-12-24T13:00:00Z
-custom:
-    Issue: '#20'

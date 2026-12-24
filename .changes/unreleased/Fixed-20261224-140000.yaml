@@ -1,5 +1,0 @@
-kind: Fixed
-body: Orange, yellow and grey tolerance bands follow IEC 60062:2016. `ohm decode` reads them as ±0.05%, ±0.02% and ±0.01% instead of ±3%, ±4% and ±0.05%. `ohm encode --tolerance` now takes `0.01` (grey) and `0.02` (yellow), shows `0.05` as orange instead of grey, and rejects `3` and `4`.
-time: 2026-12-24T14:00:00Z
-custom:
-    Issue: '#24'

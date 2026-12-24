@@ -1,5 +1,0 @@
-kind: Fixed
-body: Errors say what is accepted as well as naming the bad input, and a wrong band count says how many bands were read. A misplaced color is reported by its band number in the order typed, with the colors allowed there. `ohm encode --json` includes the value as `ohms`.
-time: 2026-12-24T12:00:00Z
-custom:
-    Issue: '#20, #23'

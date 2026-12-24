@@ -46,6 +46,19 @@ func (r role) allows(c color) bool {
 	}
 }
 
+// colorNames returns the names of the colors that can have the role.
+func (r role) colorNames() []string {
+	var names []string
+
+	for _, c := range colors {
+		if r.allows(c) {
+			names = append(names, c.name())
+		}
+	}
+
+	return names
+}
+
 func (r role) String() string {
 	return [...]string{"zero ohm", "digit", "multiplier", "tolerance", "TCR"}[r]
 }

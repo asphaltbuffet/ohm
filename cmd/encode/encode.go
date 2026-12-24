@@ -27,14 +27,14 @@ type input struct {
 
 // Result is the markings that state a value.
 type Result struct {
+	Ohms float64 `json:"ohms"` // the value encoded
+
 	ColorBands []colorcode.Marking `json:"color_bands,omitempty"`
 	SMD        []smd.Code          `json:"smd,omitempty"`
 	// E192Only is set when the value is in E192, but in neither E24 nor E96.
 	E192Only bool `json:"e192_only,omitempty"`
 	// NonStandard is set when the value is in neither E24 nor E192.
 	NonStandard *NonStandard `json:"non_standard,omitempty"`
-
-	ohms float64 // the value encoded
 }
 
 // NonStandard is a value that is not standard, and the standard values nearest to it. There are two
@@ -105,7 +105,7 @@ func (r Result) WriteText(w io.Writer) error {
 	}
 
 	if r.E192Only {
-		lines = append(lines, resistor.FormatOhms(r.ohms)+" is an E192 value, usually sold only at ±0.5% or tighter")
+		lines = append(lines, resistor.FormatOhms(r.Ohms)+" is an E192 value, usually sold only at ±0.5% or tighter")
 	}
 
 	if r.NonStandard != nil {
@@ -185,10 +185,11 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 
 	e192Only, nonStandard := classify(ohms)
 
-	return Result{ColorBands: markings, SMD: codes, E192Only: e192Only, NonStandard: nonStandard, ohms: ohms}, nil
+	return Result{ColorBands: markings, SMD: codes, E192Only: e192Only, NonStandard: nonStandard, Ohms: ohms}, nil
 }
 
-var errValue = errors.New("not a resistance: type ohms as 4700, 4.7k or 4k7")
+var errValue = errors.New("not a resistance: type ohms as 4700, with a prefix k, M or G (4.7k), " +
+	"or with the prefix or R as the decimal point (4k7, 4R7)")
 
 var (
 	// a number, then an optional prefix: 4700, 4.7k.
@@ -197,7 +198,8 @@ var (
 	infixed = regexp.MustCompile(`^(\d*)([RkKMG])(\d+)$`)
 )
 
-var errFigures = errors.New("more significant figures than a marking can state")
+var errFigures = fmt.Errorf(
+	"more significant figures than a marking can state: use at most %d, as in 4750 or 4.75k", resistor.MaxFigures)
 
 // parse reads a value in ohms.
 func parse(value string) (float64, error) {

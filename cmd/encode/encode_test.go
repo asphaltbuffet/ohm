@@ -46,14 +46,14 @@ func TestEncode(t *testing.T) {
 			"json",
 			"encode --json 4k7 --tolerance 20",
 			0,
-			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"yellow\",\n        \"violet\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"472\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"4701\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
+			"{\n  \"ohms\": 4700,\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"yellow\",\n        \"violet\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"472\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"4701\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
 		{
 			"zero ohm json",
 			"encode --json 0",
 			0,
-			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"black\"\n      ]\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"000\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"0000\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
+			"{\n  \"ohms\": 0,\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"black\"\n      ]\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"000\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"0000\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
 		{"unsupported tolerance", "encode 4700 -t 7", 2, "", "0.05, 0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 10, 20"},
@@ -62,6 +62,14 @@ func TestEncode(t *testing.T) {
 		{"two prefixes", "encode 4k7k", 1, "", "not a resistance"},
 		{"negative", "encode -- -1", 1, "", "not a resistance"},
 		{"not a number", "encode NaN", 1, "", "not a resistance"},
+		{
+			"bad value says what is accepted",
+			"encode 4,7k",
+			1,
+			"",
+			`value "4,7k": not a resistance: type ohms as 4700, with a prefix k, M or G (4.7k), ` +
+				"or with the prefix or R as the decimal point (4k7, 4R7)",
+		},
 		{
 			"inexpressible",
 			"encode 4751.5",
@@ -81,7 +89,7 @@ func TestEncode(t *testing.T) {
 			"only a code can json",
 			"encode --json 4750 -t 20",
 			0,
-			"{\n  \"smd\": [\n    {\n      \"code\": \"4751\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
+			"{\n  \"ohms\": 4750,\n  \"smd\": [\n    {\n      \"code\": \"4751\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
 		{
@@ -96,7 +104,7 @@ func TestEncode(t *testing.T) {
 			"not a standard value json",
 			"encode --json 5k -t 20",
 			0,
-			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"green\",\n        \"black\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"502\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"5001\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"non_standard\": {\n    \"ohms\": 5000,\n    \"nearest_e24\": [\n      5100\n    ],\n    \"nearest_e96\": [\n      4990\n    ],\n    \"nearest_e192\": [\n      4990\n    ]\n  }\n}\n",
+			"{\n  \"ohms\": 5000,\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"green\",\n        \"black\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"502\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"5001\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"non_standard\": {\n    \"ohms\": 5000,\n    \"nearest_e24\": [\n      5100\n    ],\n    \"nearest_e96\": [\n      4990\n    ],\n    \"nearest_e192\": [\n      4990\n    ]\n  }\n}\n",
 			"",
 		},
 		{
@@ -126,7 +134,7 @@ func TestEncode(t *testing.T) {
 			"E192-only value json",
 			"encode --json 1.01",
 			0,
-			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"brown\",\n        \"black\",\n        \"brown\",\n        \"silver\",\n        \"brown\"\n      ],\n      \"tolerance\": 1\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"1R01\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"e192_only\": true\n}\n",
+			"{\n  \"ohms\": 1.01,\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"brown\",\n        \"black\",\n        \"brown\",\n        \"silver\",\n        \"brown\"\n      ],\n      \"tolerance\": 1\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"1R01\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"e192_only\": true\n}\n",
 			"",
 		},
 		{
@@ -145,6 +153,22 @@ func TestEncode(t *testing.T) {
 		},
 		{"too small to tell from zero", "encode 0." + strings.Repeat("0", 349) + "1", 1, "", "not a resistance"},
 		{"nothing can", "encode 1000G", 1, "", "no 4- or 5-band marking states this value exactly"},
+		{
+			"out of range says what bands state",
+			"encode 0.0001",
+			1,
+			"",
+			"no 4- or 5-band marking states this value exactly: " +
+				"they state 0, 2 figures from 10 mΩ to 99 GΩ, or 3 figures from 100 mΩ to 999 GΩ",
+		},
+		{
+			"out of range for 3 bands",
+			"encode 1000G -t 20",
+			1,
+			"",
+			"no 3-band marking states this value exactly: it states 0, or 2 figures from 10 mΩ to 99 GΩ",
+		},
+		{"too many figures says how many are accepted", "encode 1234", 1, "", "use at most 3, as in 4750 or 4.75k"},
 		{"not rounded to fit", "encode 4700.0000000000001", 1, "", "more significant figures"},
 		{"not rounded to fit with a prefix", "encode 4k7000000000000000001", 1, "", "more significant figures"},
 		{"trailing zeros are not figures", "encode 4700.000000000000000", 0, both, ""},

@@ -103,8 +103,11 @@ The letters are Z, Y, X or S, A, B or H, C, D, E and F, in capitals.`,
 
 // validate rejects an SMD code split into several arguments, rather than decoding only the first.
 func validate(in *input) error {
-	if isSMD(in.Marking) && len(in.Marking) > 1 {
-		return sealeye.Usagef("a marking with digits is read as an SMD code, which is one argument")
+	if i := slices.IndexFunc(in.Marking, hasDigit); i >= 0 && len(in.Marking) > 1 {
+		return sealeye.Usagef(
+			"%q has a digit, so the marking is read as an SMD code, which is one argument",
+			in.Marking[i],
+		)
 	}
 
 	return nil
@@ -129,7 +132,8 @@ func decode(marking []string) ([]resistor.Reading, error) {
 	if isSMD(marking) {
 		reading, err := smd.Decode(marking[0])
 		if err != nil {
-			return nil, err
+			// the digit may be a typo in a color
+			return nil, fmt.Errorf("%w; color names and codes have no digits", err)
 		}
 
 		return []resistor.Reading{reading}, nil
@@ -145,7 +149,9 @@ func decode(marking []string) ([]resistor.Reading, error) {
 
 // isSMD reports whether the marking has a digit, which SMD codes do and color names do not.
 func isSMD(marking []string) bool {
-	return slices.ContainsFunc(marking, func(s string) bool {
-		return strings.ContainsAny(s, "0123456789")
-	})
+	return slices.ContainsFunc(marking, hasDigit)
+}
+
+func hasDigit(s string) bool {
+	return strings.ContainsAny(s, "0123456789")
 }

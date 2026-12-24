@@ -1,6 +1,6 @@
 # ohm - piece with colors
 
-Decode the value of a resistor from its color bands or SMD code, and encode a value as color bands.
+Decode the value of a resistor from its color bands or SMD code, and encode a value as color bands and SMD codes.
 
 <div align="center">
 
@@ -155,6 +155,7 @@ black
 0000 (4-digit)
 $ ohm encode --json 4700 --tolerance 20
 {
+  "ohms": 4700,
   "color_bands": [
     {
       "bands": [

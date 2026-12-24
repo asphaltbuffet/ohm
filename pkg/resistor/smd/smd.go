@@ -15,6 +15,10 @@ import (
 
 var ErrInvalidInput = errors.New("invalid input")
 
+// acceptedCodes tells the user what Decode reads.
+const acceptedCodes = "use 3 or 4 digits (472), R as the decimal point (4R7), " +
+	"or EIA-96, 01 to 96 then one of Z Y X S A B H C D E F in capitals (01C)"
+
 var (
 	decimalCode = regexp.MustCompile(`^([0-9]+R[0-9]*|R[0-9]+)$`)
 	digitCode   = regexp.MustCompile(`^[0-9]{3,4}$`)
@@ -74,7 +78,8 @@ func Decode(s string) (resistor.Reading, error) {
 	}
 
 	if err != nil {
-		return resistor.Reading{}, fmt.Errorf("smd code %q: %w", s, err)
+		// whatever went wrong, such as a value too large for a float, the code is not one to read
+		return resistor.Reading{}, fmt.Errorf("smd code %q: %w: %s", s, ErrInvalidInput, acceptedCodes)
 	}
 
 	return resistor.Reading{Ohms: scale(digits, power), Tolerance: tolerance}, nil

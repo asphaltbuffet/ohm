@@ -62,12 +62,13 @@ func Encode(ohms, tolerance float64) ([]Marking, error) {
 	}
 
 	if len(markings) == 0 {
-		counts := "4- or 5-band"
+		counts, accepted := "4- or 5-band",
+			"they state 0, 2 figures from 10 mΩ to 99 GΩ, or 3 figures from 100 mΩ to 999 GΩ"
 		if tolerance == noToleranceBand {
-			counts = "3-band"
+			counts, accepted = "3-band", "it states 0, or 2 figures from 10 mΩ to 99 GΩ"
 		}
 
-		return nil, fmt.Errorf("no %s %w", counts, ErrInexpressible)
+		return nil, fmt.Errorf("no %s %w: %s", counts, ErrInexpressible, accepted)
 	}
 
 	return markings, nil

@@ -34,8 +34,9 @@ tags=$(gh api "repos/{owner}/{repo}/git/matching-refs/tags/$version" --jq '.[].r
 if grep -qxF "refs/tags/$version" <<<"$tags"; then
     fail "the tag $version already exists on GitHub"
 fi
-if compgen -G '.changes/unreleased/*.yaml' >/dev/null; then
-    ls .changes/unreleased/*.yaml >&2
+fragments=(.changes/unreleased/*.yaml)
+if [ -e "${fragments[0]}" ]; then
+    ls "${fragments[@]}" >&2
     fail "these changes were merged after the notes for $version; add them to .changes/$version.md" \
         "by hand, delete the fragments, run 'changie merge', and merge the result"
 fi

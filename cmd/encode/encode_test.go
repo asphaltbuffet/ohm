@@ -12,7 +12,10 @@ import (
 func TestEncode(t *testing.T) {
 	t.Parallel()
 
-	const both = "yellow violet red gold (±5%)\nyellow violet black brown brown (±1%)\n"
+	const (
+		codes = "472 (3-digit)\n4701 (4-digit)\n"
+		both  = "yellow violet red gold (±5%)\nyellow violet black brown brown (±1%)\n" + codes
+	)
 
 	tests := []struct {
 		name       string
@@ -25,25 +28,31 @@ func TestEncode(t *testing.T) {
 		{"si prefix", "encode 4.7k", 0, both, ""},
 		{"prefix as decimal point", "encode 4k7", 0, both, ""},
 		{"capital k", "encode 4K7", 0, both, ""},
-		{"R as decimal point", "encode 4R7 -t 20", 0, "yellow violet gold (±20%)\n", ""},
-		{"leading R", "encode R47 -t 20", 0, "yellow violet silver (±20%)\n", ""},
-		{"mega", "encode 1M -t 20", 0, "brown black green (±20%)\n", ""},
-		{"giga", "encode 1G -t 20", 0, "brown black grey (±20%)\n", ""},
-		{"tolerance", "encode 4700 --tolerance 20", 0, "yellow violet red (±20%)\n", ""},
-		{"zero ohm", "encode 0", 0, "black\n", ""},
-		{"only 5 bands can", "encode 4k75", 0, "yellow violet green brown brown (±1%)\n", ""},
+		{"R as decimal point", "encode 4R7 -t 20", 0, "yellow violet gold (±20%)\n4R7 (3-digit)\n4R70 (4-digit)\n", ""},
+		{"leading R", "encode R47 -t 20", 0, "yellow violet silver (±20%)\nR47 (3-digit)\nR470 (4-digit)\n", ""},
+		{"mega", "encode 1M -t 20", 0, "brown black green (±20%)\n105 (3-digit)\n1004 (4-digit)\n", ""},
+		{"giga", "encode 1G -t 20", 0, "brown black grey (±20%)\n108 (3-digit)\n1007 (4-digit)\n", ""},
+		{"tolerance", "encode 4700 --tolerance 20", 0, "yellow violet red (±20%)\n" + codes, ""},
+		{"zero ohm", "encode 0", 0, "black\n000 (3-digit)\n0000 (4-digit)\n", ""},
+		{
+			"only 5 bands can",
+			"encode 4k75",
+			0,
+			"yellow violet green brown brown (±1%)\n4751 (4-digit)\n66B (EIA-96, ±1%)\n",
+			"",
+		},
 		{
 			"json",
 			"encode --json 4k7 --tolerance 20",
 			0,
-			"{\n  \"markings\": [\n    {\n      \"bands\": [\n        \"yellow\",\n        \"violet\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ]\n}\n",
+			"{\n  \"markings\": [\n    {\n      \"bands\": [\n        \"yellow\",\n        \"violet\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"472\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"4701\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
 		{
 			"zero ohm json",
 			"encode --json 0",
 			0,
-			"{\n  \"markings\": [\n    {\n      \"bands\": [\n        \"black\"\n      ]\n    }\n  ]\n}\n",
+			"{\n  \"markings\": [\n    {\n      \"bands\": [\n        \"black\"\n      ]\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"000\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"0000\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
 		{"unsupported tolerance", "encode 4700 -t 7", 2, "", "0.05, 0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 10, 20"},
@@ -57,9 +66,24 @@ func TestEncode(t *testing.T) {
 			"encode 4751.5",
 			1,
 			"",
-			`value "4751.5": more significant figures than color bands can state`,
+			`value "4751.5": more significant figures than a marking can state`,
 		},
-		{"inexpressible in 3 bands", "encode 4750 -t 20", 1, "", "no 3-band marking states this value exactly"},
+		{
+			"EIA-96",
+			"encode 10k -t 1",
+			0,
+			"brown black orange brown (±1%)\nbrown black black red brown (±1%)\n103 (3-digit)\n1002 (4-digit)\n01C (EIA-96, ±1%)\n",
+			"",
+		},
+		{"only a code can", "encode 4750 -t 20", 0, "4751 (4-digit)\n", ""},
+		{
+			"only a code can json",
+			"encode --json 4750 -t 20",
+			0,
+			"{\n  \"smd\": [\n    {\n      \"code\": \"4751\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
+			"",
+		},
+		{"nothing can", "encode 1000G", 1, "", "no 4- or 5-band marking states this value exactly"},
 		{"not rounded to fit", "encode 4700.0000000000001", 1, "", "more significant figures"},
 		{"not rounded to fit with a prefix", "encode 4k7000000000000000001", 1, "", "more significant figures"},
 		{"trailing zeros are not figures", "encode 4700.000000000000000", 0, both, ""},

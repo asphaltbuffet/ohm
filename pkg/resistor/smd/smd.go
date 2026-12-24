@@ -1,4 +1,4 @@
-// Package smd reads the codes printed on surface-mount resistors.
+// Package smd reads and writes the codes printed on surface-mount resistors.
 package smd
 
 import (
@@ -27,6 +27,8 @@ const (
 	// the EIA-96 multiplier letters, each ten times the one before it, starting from 0.001.
 	eia96Letters  = "ZYXABCDEF"
 	eia96MinPower = -3
+	// EIA-96 indexes run from 1 to the number of E96 values.
+	eia96Count = 96
 	// E96 values are between 1 and 10, and EIA-96 indexes stand for them times 100.
 	eia96Scale = 100
 	// EIA-96 is defined for 1% parts; the other SMD codes state no tolerance.

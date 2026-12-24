@@ -1,4 +1,4 @@
-// Package encode is the command that turns a value into the color bands that state it.
+// Package encode is the command that turns a value into the markings that state it.
 package encode
 
 import (
@@ -14,6 +14,7 @@ import (
 	"github.com/dustin/go-humanize"
 
 	"github.com/asphaltbuffet/ohm/pkg/resistor/colorcode"
+	"github.com/asphaltbuffet/ohm/pkg/resistor/smd"
 )
 
 type input struct {
@@ -23,17 +24,34 @@ type input struct {
 
 // Result is the markings that state a value.
 type Result struct {
-	Markings []colorcode.Marking `json:"markings"`
+	Markings []colorcode.Marking `json:"markings,omitempty"`
+	SMD      []smd.Code          `json:"smd,omitempty"`
 }
 
-// WriteText prints a line for each marking: its bands, then the tolerance they state, if any.
+// WriteText prints a line for each marking: its bands, or its SMD code and form, then the tolerance it
+// states, if any.
 func (r Result) WriteText(w io.Writer) error {
+	lines := make([]string, 0, len(r.Markings)+len(r.SMD))
+
 	for _, m := range r.Markings {
 		line := strings.Join(m.Bands, " ")
 		if m.Tolerance != 0 {
-			line += " (±" + humanize.Ftoa(m.Tolerance) + "%)"
+			line += " (" + percent(m.Tolerance) + ")"
 		}
 
+		lines = append(lines, line)
+	}
+
+	for _, c := range r.SMD {
+		note := string(c.Form)
+		if c.Tolerance != 0 {
+			note += ", " + percent(c.Tolerance)
+		}
+
+		lines = append(lines, c.Code+" ("+note+")")
+	}
+
+	for _, line := range lines {
 		if _, err := fmt.Fprintln(w, line); err != nil {
 			return err
 		}
@@ -42,12 +60,16 @@ func (r Result) WriteText(w io.Writer) error {
 	return nil
 }
 
+func percent(tolerance float64) string {
+	return "±" + humanize.Ftoa(tolerance) + "%"
+}
+
 // NewCommand returns the encode command.
 func NewCommand() sealeye.CommandOrGroup {
 	return &sealeye.Command[input, Result]{
 		Name:  "encode",
-		Short: "encode a value as color bands",
-		Long: `encode a value as color bands
+		Short: "encode a value as color bands and SMD codes",
+		Long: `encode a value as color bands and SMD codes
 
 Type the value in ohms (4700), with a prefix (4.7k) or with the prefix as the
 decimal point (4k7). The prefixes are k, M and G, and R marks ohms (4R7).
@@ -55,7 +77,11 @@ decimal point (4k7). The prefixes are k, M and G, and R marks ohms (4R7).
 Shows the 4-band marking at ±5% and the 5-band marking at ±1%, leaving out one
 that cannot state the value exactly. With --tolerance, both are at that
 tolerance, except ±20%, which is stated by 3 bands. A 0 Ω resistor is a single
-black band, which states no tolerance.`,
+black band, which states no tolerance.
+
+Also shows the 3-digit, 4-digit and EIA-96 SMD codes, leaving out one that
+cannot state the value exactly. EIA-96 states ±1%, so it is left out with any
+other --tolerance. The 3- and 4-digit codes state no tolerance.`,
 		Examples: []string{
 			"encode 4700",
 			"encode 4.7k",
@@ -64,7 +90,7 @@ black band, which states no tolerance.`,
 		},
 		Input: func(b *sealeye.Binder, in *input) {
 			b.Form(sealeye.Arg(&in.Value, "value"))
-			b.Flag(&in.Tolerance, "tolerance", "t", "show the bands for this tolerance, as ±%",
+			b.Flag(&in.Tolerance, "tolerance", "t", "show the markings for this tolerance, as ±%",
 				sealeye.IfSet(sealeye.OneOf(colorcode.Tolerances()...)))
 		},
 		Run: run,
@@ -82,12 +108,15 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 		return Result{}, fmt.Errorf("value %q: %w", in.Value, err)
 	}
 
+	codes := smd.Encode(ohms, tolerance)
+
+	// a value that no color bands state may still have an SMD code
 	markings, err := colorcode.Encode(ohms, tolerance)
-	if err != nil {
+	if err != nil && (len(codes) == 0 || !errors.Is(err, colorcode.ErrInexpressible)) {
 		return Result{}, fmt.Errorf("value %q: %w", in.Value, err)
 	}
 
-	return Result{Markings: markings}, nil
+	return Result{Markings: markings, SMD: codes}, nil
 }
 
 var errValue = errors.New("not a resistance: type ohms as 4700, 4.7k or 4k7")
@@ -99,7 +128,7 @@ var (
 	infixed = regexp.MustCompile(`^(\d*)([RkKMG])(\d+)$`)
 )
 
-var errFigures = errors.New("more significant figures than color bands can state")
+var errFigures = errors.New("more significant figures than a marking can state")
 
 // parse reads a value in ohms.
 func parse(value string) (float64, error) {

@@ -94,17 +94,29 @@ A single `black` (or `bk`) band is a 0 Ω resistor.
 
 ### Encoding a value
 
-`ohm encode <value>` prints the color bands that state a value. Type it in ohms (`4700`), with a prefix (`4.7k`) or with
+`ohm encode <value>` prints the color bands and SMD codes that state a value. Type it in ohms (`4700`), with a prefix (`4.7k`) or with
 the prefix as the decimal point (`4k7`). The prefixes are `k`, `M` and `G`, and `R` marks ohms (`4R7`).
 
 ```console
 $ ohm encode 4k7
 yellow violet red gold (±5%)
 yellow violet black brown brown (±1%)
+472 (3-digit)
+4701 (4-digit)
 $ ohm encode 4.7k --tolerance 20
 yellow violet red (±20%)
+472 (3-digit)
+4701 (4-digit)
+$ ohm encode 10k --tolerance 1
+brown black orange brown (±1%)
+brown black black red brown (±1%)
+103 (3-digit)
+1002 (4-digit)
+01C (EIA-96, ±1%)
 $ ohm encode 0
 black
+000 (3-digit)
+0000 (4-digit)
 $ ohm encode --json 4700 --tolerance 20
 {
   "markings": [
@@ -116,6 +128,16 @@ $ ohm encode --json 4700 --tolerance 20
       ],
       "tolerance": 20
     }
+  ],
+  "smd": [
+    {
+      "code": "472",
+      "form": "3-digit"
+    },
+    {
+      "code": "4701",
+      "form": "4-digit"
+    }
   ]
 }
 ```
@@ -123,6 +145,10 @@ $ ohm encode --json 4700 --tolerance 20
 By default you get the 4-band marking at ±5% and the 5-band marking at ±1%, leaving out one that cannot state the value
 exactly (`4k75` needs 5 bands). `--tolerance` (`-t`) shows both at that tolerance, except `20`, which is stated by 3
 bands. A value says nothing about the temperature coefficient, so there is no 6-band output.
+
+The 3-digit, 4-digit and EIA-96 SMD codes follow, leaving out one that cannot state the value exactly (`4700` is not an
+E96 value, so it has no EIA-96 code). EIA-96 states ±1%, so any other `--tolerance` leaves it out. The 3- and 4-digit
+codes state no tolerance. A value that no color bands can state may still have a code (`ohm encode 4750 -t 20`).
 
 ## Development
 

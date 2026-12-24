@@ -150,6 +150,20 @@ The 3-digit, 4-digit and EIA-96 SMD codes follow, leaving out one that cannot st
 E96 value, so it has no EIA-96 code). EIA-96 states ±1%, so any other `--tolerance` leaves it out. The 3- and 4-digit
 codes state no tolerance. A value that no color bands can state may still have a code (`ohm encode 4750 -t 20`).
 
+A value in neither the E24 nor the E96 series is encoded as typed, never swapped for another, and followed by the
+nearest value of each series, or both neighbors if it is halfway between them:
+
+```console
+$ ohm encode 5k
+green black red gold (±5%)
+green black black brown brown (±1%)
+502 (3-digit)
+5001 (4-digit)
+5 kΩ is not a standard value (E24 or E96)
+nearest E24: 5.1 kΩ
+nearest E96: 4.99 kΩ
+```
+
 ## Development
 
 The tools come from a Nix dev shell. Run `direnv allow` or `nix develop`, then:

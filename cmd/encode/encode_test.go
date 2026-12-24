@@ -83,6 +83,29 @@ func TestEncode(t *testing.T) {
 			"{\n  \"smd\": [\n    {\n      \"code\": \"4751\",\n      \"form\": \"4-digit\"\n    }\n  ]\n}\n",
 			"",
 		},
+		{
+			"not a standard value",
+			"encode 5k",
+			0,
+			"green black red gold (±5%)\ngreen black black brown brown (±1%)\n502 (3-digit)\n5001 (4-digit)\n" +
+				"5 kΩ is not a standard value (E24 or E96)\nnearest E24: 5.1 kΩ\nnearest E96: 4.99 kΩ\n",
+			"",
+		},
+		{
+			"not a standard value json",
+			"encode --json 5k -t 20",
+			0,
+			"{\n  \"color_bands\": [\n    {\n      \"bands\": [\n        \"green\",\n        \"black\",\n        \"red\"\n      ],\n      \"tolerance\": 20\n    }\n  ],\n  \"smd\": [\n    {\n      \"code\": \"502\",\n      \"form\": \"3-digit\"\n    },\n    {\n      \"code\": \"5001\",\n      \"form\": \"4-digit\"\n    }\n  ],\n  \"non_standard\": {\n    \"ohms\": 5000,\n    \"nearest_e24\": [\n      5100\n    ],\n    \"nearest_e96\": [\n      4990\n    ]\n  }\n}\n",
+			"",
+		},
+		{
+			"halfway between two standard values",
+			"encode 4R5 -t 20",
+			0,
+			"yellow green gold (±20%)\n4R5 (3-digit)\n4R50 (4-digit)\n" +
+				"4.5 Ω is not a standard value (E24 or E96)\nnearest E24: 4.3 Ω or 4.7 Ω\nnearest E96: 4.53 Ω\n",
+			"",
+		},
 		{"nothing can", "encode 1000G", 1, "", "no 4- or 5-band marking states this value exactly"},
 		{"not rounded to fit", "encode 4700.0000000000001", 1, "", "more significant figures"},
 		{"not rounded to fit with a prefix", "encode 4k7000000000000000001", 1, "", "more significant figures"},

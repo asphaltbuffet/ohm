@@ -28,10 +28,6 @@ value into the markings that state it.
 
 ## Install
 
-> [!IMPORTANT]
-> The latest release, v0.2.0, predates `decode` and `encode`. Until the next release, install from `main`:
-> `go install github.com/asphaltbuffet/ohm@main`
-
 Download a package or archive for your platform from the
 [latest release](https://github.com/asphaltbuffet/ohm/releases/latest), then install it:
 

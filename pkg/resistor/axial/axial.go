@@ -40,8 +40,7 @@ func New(ss ...string) (*Resistor, error) {
 	)
 
 	if len(ss) == 1 {
-		// if only one argument is passed, assume it is a color code string with abbreviations
-		tokens = Tokenize(ss[0])
+		tokens = bandTokens(ss[0])
 	} else {
 		tokens = ss
 	}
@@ -52,7 +51,7 @@ func New(ss ...string) (*Resistor, error) {
 
 	bands, err := convertToBands(tokens) // this only validates inputs are colors
 	if err != nil {
-		return nil, fmt.Errorf("convert to bands: %w", err)
+		return nil, err
 	}
 
 	rev := false
@@ -71,12 +70,39 @@ func New(ss ...string) (*Resistor, error) {
 	return &Resistor{IsReversed: rev, Bands: bands}, nil
 }
 
+// bandTokens reads a lone argument as one color name, or else as joined two-letter codes. Text
+// that is mostly not codes is a mistyped name: it stays whole, so the error can name it.
+func bandTokens(s string) []string {
+	if s == "" {
+		return nil
+	}
+
+	if GetColor(s) != None {
+		return []string{s}
+	}
+
+	tokens := Tokenize(s)
+	colors := 0
+
+	for _, t := range tokens {
+		if GetColor(t) != None {
+			colors++
+		}
+	}
+
+	if colors*2 <= len(tokens) {
+		return []string{s}
+	}
+
+	return tokens
+}
+
 func convertToBands(tokens []string) ([]Band, error) {
 	var bands []Band
 	for _, token := range tokens {
 		c := GetColor(token)
 		if c == None {
-			return nil, fmt.Errorf("convert %q to band: %w", token, ErrBandColor)
+			return nil, fmt.Errorf("%w %q: %s", ErrBandColor, token, acceptedColors)
 		}
 
 		bands = append(bands, ColorToBand(c))
@@ -113,6 +139,9 @@ func (r Resistor) Value() (float64, error) {
 	}
 
 	switch len(r.Bands) {
+	case Axial1Band:
+		return 0, nil
+
 	case Axial3Band, Axial4Band:
 		return (r.Bands[0].SigFig*10 + r.Bands[1].SigFig) * r.Bands[2].Multiplier, nil
 

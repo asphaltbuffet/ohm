@@ -32,6 +32,31 @@ $ ohm decode --json yellow violet red gold
 }
 ```
 
+### Typing colors
+
+Give the bands in order, in any case, as full names, two-letter codes or joined codes. All three print the same value:
+
+```console
+$ ohm decode yellow violet red
+4.7 kΩ
+$ ohm decode ye vt rd
+4.7 kΩ
+$ ohm decode yevtrd
+4.7 kΩ
+```
+
+A single `black` (or `bk`) band is a 0 Ω resistor.
+
+| Color  | Code | Color            | Code       |
+|--------|------|------------------|------------|
+| black  | `bk` | violet, purple   | `vt`, `pu` |
+| brown  | `bn` | grey, slate      | `gy`       |
+| red    | `rd` | white            | `wh`       |
+| orange | `og` | gold             | `gd`       |
+| yellow | `ye` | silver           | `sv`       |
+| green  | `gn` | pink             | `pk`       |
+| blue   | `bu` |                  |            |
+
 ## Development
 
 The tools come from a Nix dev shell. Run `direnv allow` or `nix develop`, then:

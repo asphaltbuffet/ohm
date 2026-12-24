@@ -43,9 +43,15 @@ func (r Result) WriteText(w io.Writer) error {
 // NewCommand returns the decode command.
 func NewCommand() sealeye.CommandOrGroup {
 	return &sealeye.Command[input, Result]{
-		Name:     "decode",
-		Short:    "decode a resistor marking",
-		Examples: []string{"decode 472", "decode yellow violet red"},
+		Name:  "decode",
+		Short: "decode a resistor marking",
+		Long: `decode a resistor marking
+
+Type color bands in order, as full names (yellow violet red), two-letter codes
+(ye vt rd) or joined codes (yevtrd). Case does not matter. The codes are:
+bk black, bn brown, rd red, og orange, ye yellow, gn green, bu blue,
+vt violet (or pu), gy grey (or slate), wh white, gd gold, sv silver, pk pink.`,
+		Examples: []string{"decode 472", "decode yellow violet red", "decode yevtrd", "decode black"},
 		Input: func(b *sealeye.Binder, in *input) {
 			b.Form(sealeye.Args(&in.Marking, "marking"))
 			b.Flag(&in.NoHumanize, "no-humanize", "H", "do not use SI units (e.g. 4700 instead of 4.7k)")

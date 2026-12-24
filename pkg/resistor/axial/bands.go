@@ -91,7 +91,7 @@ func ColorToBand(b BandColor) Band {
 			TCR:        20,
 		},
 		Blue: {
-			Code:       "BL",
+			Code:       "BU",
 			SigFig:     6,
 			Multiplier: 1_000_000,
 			Tolerance:  0.25,

@@ -89,9 +89,14 @@ bk black, bn brown, rd red, og orange, ye yellow, gn green, bu blue,
 vt violet (or pu), gy grey (or slate), wh white, gd gold, sv silver, pk pink.
 
 Bands that are valid read from either end are shown both ways, as typed first.
-Bands that are only valid backwards are decoded that way and marked as reversed.`,
+Bands that are only valid backwards are decoded that way and marked as reversed.
+
+SMD codes are 3 or 4 digits (472), have R as the decimal point (4R7), or are
+EIA-96: two digits from 01 to 96, then a multiplier letter (01C), always ±1%.
+The letters are Z, Y, X or S, A, B or H, C, D, E and F, in capitals.`,
 		Examples: []string{
 			"decode 472",
+			"decode 01C",
 			"decode yellow violet red",
 			"decode yevtrd",
 			"decode brown black red brown",

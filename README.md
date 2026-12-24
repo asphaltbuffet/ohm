@@ -34,6 +34,23 @@ $ ohm decode --json yellow violet red gold
 }
 ```
 
+### SMD codes
+
+| Code             | Example | Value                  |
+|------------------|---------|------------------------|
+| 3 or 4 digits    | `472`   | 4.7 kΩ                 |
+| `R` decimal      | `4R7`   | 4.7 Ω                  |
+| EIA-96           | `01C`   | 10 kΩ ±1%              |
+
+An EIA-96 code is two digits from `01` to `96`, which stand for the E96 values 100 to 976, then a multiplier letter.
+EIA-96 parts are 1%. Type the letter as a capital.
+
+| Letter     | `Z`   | `Y`  | `X`, `S` | `A` | `B`, `H` | `C` | `D` | `E`  | `F`   |
+|------------|-------|------|----------|-----|----------|-----|-----|------|-------|
+| Multiplier | 0.001 | 0.01 | 0.1      | 1   | 10       | 100 | 1k  | 10k  | 100k  |
+
+Some tables also list `R` as 0.01. `decode` reads `R` as the decimal point, so `01R` is 1 Ω.
+
 ### Reading direction
 
 Color bands do not always show which end comes first. When they are valid read from either end, `decode` prints the

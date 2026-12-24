@@ -76,6 +76,9 @@ func TestDecode(t *testing.T) {
 		{"same both ways with tolerance", "decode red red red red", 0, "2.2 kΩ ±2%\n", ""},
 		{"zero ohm smd code", "decode 000", 0, "0 Ω\n", ""},
 		{"smd code with R", "decode 4R7", 0, "4.7 Ω\n", ""},
+		{"eia-96 code", "decode 01C", 0, "10 kΩ ±1%\n", ""},
+		{"eia-96 json", "decode --json 01C", 0, "{\n  \"ohms\": 10000,\n  \"tolerance\": 1\n}\n", ""},
+		{"invalid eia-96 code", "decode 97C", 1, "", `smd code "97C": invalid input`},
 		{"no humanize", "decode -H 472", 0, "4700 Ω\n", ""},
 		{
 			"no humanize color bands",
@@ -125,4 +128,13 @@ func TestDecode(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDecodeHelpMentionsEIA96(t *testing.T) {
+	t.Parallel()
+
+	got := sealeyetest.Run(t, cmd.NewApp(), "decode --help")
+
+	assert.Equal(t, 0, got.Code, got.Stderr)
+	assert.Contains(t, got.Stdout, "EIA-96")
 }

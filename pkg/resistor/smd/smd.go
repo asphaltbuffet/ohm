@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	es "github.com/asphaltbuffet/ohm/pkg/eseries"
 	"github.com/asphaltbuffet/ohm/pkg/resistor"
 )
 
@@ -16,6 +17,17 @@ var ErrInvalidInput = errors.New("invalid input")
 var (
 	decimalCode = regexp.MustCompile(`^([0-9]+R[0-9]*|R[0-9]+)$`)
 	digitCode   = regexp.MustCompile(`^[0-9]{3,4}$`)
+	// an E96 value index from 01 to 96, then a multiplier letter. R is not one of the letters here:
+	// though some tables list it as another Y, a code ending in R is a decimal.
+	eia96Code = regexp.MustCompile(`^(0[1-9]|[1-8][0-9]|9[0-6])([ZYXSABHCDEF])$`)
+)
+
+const (
+	// the EIA-96 multiplier letters, each ten times the one before it, starting from 0.001.
+	eia96Letters  = "ZYXABCDEF"
+	eia96MinPower = -3
+	// E96 values are between 1 and 10, and EIA-96 indexes stand for them times 100.
+	eia96Scale = 100
 )
 
 var _ resistor.Resistor = new(Resistor)
@@ -26,7 +38,7 @@ type Resistor struct {
 	RType     resistor.Marking `json:"type"`
 }
 
-// New reads a 3-digit, 4-digit, R decimal or zero-ohm SMD code.
+// New reads a 3-digit, 4-digit, EIA-96, R decimal or zero-ohm SMD code.
 func New(s string) (*Resistor, error) {
 	const precisionLength = 4
 
@@ -56,6 +68,18 @@ func New(s string) (*Resistor, error) {
 			m, err = strconv.Atoi(s[last:])
 		}
 
+	case eia96Code.MatchString(s):
+		t = resistor.SMDEIA96
+		code := eia96Code.FindStringSubmatch(s)
+
+		var index int
+
+		index, err = strconv.Atoi(code[1])
+		d = math.Round(es.E96(index) * eia96Scale)
+		// S and H are other letters for X and B
+		letter := strings.NewReplacer("S", "X", "H", "B").Replace(code[2])
+		m = strings.Index(eia96Letters, letter) + eia96MinPower
+
 	default:
 		err = ErrInvalidInput
 	}
@@ -68,11 +92,20 @@ func New(s string) (*Resistor, error) {
 }
 
 func (r Resistor) Value() (float64, error) {
+	// dividing keeps fractions exact: 102 / 1000 is 0.102, but 102 * 0.001 may not be
+	if r.MultPower < 0 {
+		return r.Digits / math.Pow10(-r.MultPower), nil
+	}
+
 	return r.Digits * math.Pow10(r.MultPower), nil
 }
 
 func (r Resistor) Tolerance() float64 {
-	// TODO: not implemented yet
+	// EIA-96 is defined for 1% parts; the other SMD codes state no tolerance
+	if r.RType == resistor.SMDEIA96 {
+		return 1
+	}
+
 	return 0
 }
 

@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "martybytes": {
+      "source": {
+        "source": "github",
+        "repo": "martybytes/awesome-github-readme",
+        "ref": "8e9914e5324720c95a81694c9ab20db335bfaabb"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "awesome-github-readme@martybytes": true
+  }
+}

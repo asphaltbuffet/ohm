@@ -1,18 +1,58 @@
 # ohm - piece with colors
 
+Decode the value of a resistor from its color bands or SMD code, and encode a value as color bands.
+
 <div align="center">
 
 [![release](https://img.shields.io/github/v/release/asphaltbuffet/ohm)](https://github.com/asphaltbuffet/ohm/releases)
 [![go.mod](https://img.shields.io/github/go-mod/go-version/asphaltbuffet/ohm)](go.mod)
 [![license](https://img.shields.io/github/license/asphaltbuffet/ohm)](LICENSE)
+[![ci](https://github.com/asphaltbuffet/ohm/actions/workflows/ci.yml/badge.svg)](https://github.com/asphaltbuffet/ohm/actions/workflows/ci.yml)
 [![Keep a Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-orange)](https://keepachangelog.com/en/1.0.0/)
 
 [![codecov](https://codecov.io/gh/asphaltbuffet/ohm/graph/badge.svg?token=GAOI9V2YPZ)](https://codecov.io/gh/asphaltbuffet/ohm)
 
+<img src="docs/demo.gif" width="760" alt="ohm decoding the bands yellow violet red, then encoding 4k7 as color bands and SMD codes">
+
 </div>
 
-Decode the value of a resistor from its color bands or SMD code, and encode a value as color bands.
+## What It Is
 
+A resistor states its value in color bands or a short SMD code, and both are easy to misread. `ohm` is a command-line
+helper for identifying and choosing resistors: `decode` turns a marking into the value it states, and `encode` turns a
+value into the markings that state it.
+
+> [!NOTE]
+> `ohm` covers resistors only: color bands, and 3-digit, 4-digit, `R` decimal and EIA-96 SMD codes. Color bands read
+> from the wrong end can still be valid, so `decode` shows both readings when it cannot tell.
+
+## Install
+
+> [!IMPORTANT]
+> The latest release, v0.2.0, predates `decode` and `encode`. Until the next release, install from `main`:
+> `go install github.com/asphaltbuffet/ohm@main`
+
+Download a package or archive for your platform from the
+[latest release](https://github.com/asphaltbuffet/ohm/releases/latest), then install it:
+
+```sh
+sudo dpkg -i ohm_*.deb                     # Debian, Ubuntu
+sudo rpm -i ohm-*.rpm                      # Fedora, RHEL
+sudo apk add --allow-untrusted ohm_*.apk   # Alpine
+tar -xzf ohm-*.tgz ohm                     # macOS and other Linux; then move ohm onto your PATH
+```
+
+Or build it with Go:
+
+```sh
+go install github.com/asphaltbuffet/ohm@latest
+```
+
+To verify the install, print the version:
+
+```sh
+ohm --version
+```
 
 ## Usage
 
@@ -174,10 +214,24 @@ just fmt   # format
 just       # list the other recipes
 ```
 
+`just demo` re-records the GIF at the top from [`docs/demo.tape`](docs/demo.tape).
+
+`just lint` also scores this README with [awesome-github-readme](https://github.com/martybytes/awesome-github-readme).
+To use its Claude Code skills, open `claude` here once and trust the folder, which adds the marketplace. Then run this
+once per clone:
+
+```sh
+claude plugin install awesome-github-readme@martybytes --scope project
+```
+
 ## References
 
 - [IEC 60062](https://webstore.iec.ch/en/publication/25395)
 - [RKM code](https://en.wikipedia.org/wiki/RKM_code)
 - [Resistor code](https://en.wikipedia.org/wiki/Electronic_color_code#Resistor_code)
-- https://eepower.com/resistor-guide/resistor-standards-and-codes/resistor-color-code/#
-- https://www.codrey.com/resistor/resistor-color-code/
+- [EEPower: resistor color code](https://eepower.com/resistor-guide/resistor-standards-and-codes/resistor-color-code/#)
+- [Codrey: resistor color code](https://www.codrey.com/resistor/resistor-color-code/)
+
+## License
+
+[MIT](LICENSE)

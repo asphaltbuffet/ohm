@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "awesome-readme": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791399389,
+        "narHash": "sha256-oRCcTwJ1E2tniqQksRS660mmZ1GP5YDO3UU0+/9qVRA=",
+        "owner": "martybytes",
+        "repo": "awesome-github-readme",
+        "rev": "8e9914e5324720c95a81694c9ab20db335bfaabb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martybytes",
+        "repo": "awesome-github-readme",
+        "rev": "8e9914e5324720c95a81694c9ab20db335bfaabb",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -92,6 +109,7 @@
     },
     "root": {
       "inputs": {
+        "awesome-readme": "awesome-readme",
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
         "nur": "nur"

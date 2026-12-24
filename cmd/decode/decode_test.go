@@ -29,12 +29,19 @@ func TestDecode(t *testing.T) {
 		{"zero ohm color code", "decode bk", 0, "0 Ω\n", ""},
 		{"color bands as two-letter codes", "decode ye vt rd", 0, "4.7 kΩ ±20%\n270 kΩ ±20% (bands reversed)\n", ""},
 		{"color bands in any case", "decode Yellow VT Red", 0, "4.7 kΩ ±20%\n270 kΩ ±20% (bands reversed)\n", ""},
+		{
+			"orange tolerance",
+			"decode brown black black brown orange",
+			0,
+			"1 kΩ ±0.05%\n310 Ω ±1% (bands reversed)\n",
+			"",
+		},
 		{"color bands with tolerance", "decode yellow violet red gold", 0, "4.7 kΩ ±5%\n", ""},
 		{
 			"5-band states no tcr",
 			"decode yellow violet black brown brown",
 			0,
-			"4.7 kΩ ±1%\n1.1 GΩ ±4% (bands reversed)\n",
+			"4.7 kΩ ±1%\n1.1 GΩ ±0.02% (bands reversed)\n",
 			"",
 		},
 		{
@@ -48,7 +55,7 @@ func TestDecode(t *testing.T) {
 			"fractional tolerance",
 			"decode yellow violet black brown green",
 			0,
-			"4.7 kΩ ±0.5%\n5.1 GΩ ±4% (bands reversed)\n",
+			"4.7 kΩ ±0.5%\n5.1 GΩ ±0.02% (bands reversed)\n",
 			"",
 		},
 		{

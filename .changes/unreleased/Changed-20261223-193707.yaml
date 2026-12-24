@@ -1,5 +1,0 @@
-kind: Changed
-body: '**BREAKING:** `ohm decode <marking>` replaces `ohm calc` and its `c` and `calculate` aliases. The marking type is detected, so the `--axial` (`-a`) and `--smd` (`-s`) flags are gone.'
-time: 2026-12-23T19:37:07.891204364-05:00
-custom:
-    Issue: '#11'

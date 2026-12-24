@@ -70,6 +70,19 @@ func New(ss ...string) (*Resistor, error) {
 	return &Resistor{IsReversed: rev, Bands: bands}, nil
 }
 
+// Reverse returns the resistor read from its other end. It reports false when that end gives no
+// second reading: the bands are invalid that way, or read the same both ways.
+func (r Resistor) Reverse() (*Resistor, bool) {
+	bands := slices.Clone(r.Bands)
+	slices.Reverse(bands)
+
+	if slices.Equal(bands, r.Bands) || validateBandOrder(bands) != nil {
+		return nil, false
+	}
+
+	return &Resistor{IsReversed: !r.IsReversed, Bands: bands}, true
+}
+
 // bandTokens reads a lone argument as one color name, or else as joined two-letter codes. Text
 // that is mostly not codes is a mistyped name: it stays whole, so the error can name it.
 func bandTokens(s string) []string {

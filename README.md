@@ -24,6 +24,7 @@ $ ohm decode 472
 4.7 kΩ
 $ ohm decode yellow violet red
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode --no-humanize 4R7
 4.7 Ω
 $ ohm decode --json yellow violet red gold
@@ -33,6 +34,19 @@ $ ohm decode --json yellow violet red gold
 }
 ```
 
+### Reading direction
+
+Color bands do not always show which end comes first. When they are valid read from either end, `decode` prints the
+reading as typed, then the reversed one. In `--json` the second reading is under `reversed_reading`.
+
+```console
+$ ohm decode brown black red brown
+1 kΩ ±1%
+12 Ω ±1% (bands reversed)
+```
+
+When they are only valid backwards, the single reading is marked `(bands reversed)` (`"reversed": true` in `--json`).
+
 ### Typing colors
 
 Give the bands in order, in any case, as full names, two-letter codes or joined codes. All three print the same value:
@@ -40,10 +54,13 @@ Give the bands in order, in any case, as full names, two-letter codes or joined 
 ```console
 $ ohm decode yellow violet red
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode ye vt rd
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode yevtrd
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 ```
 
 A single `black` (or `bk`) band is a 0 Ω resistor.

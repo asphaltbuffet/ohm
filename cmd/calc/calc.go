@@ -1,105 +1,94 @@
+// Package calc is the command that calculates a resistor's value.
 package calc
 
 import (
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/asphaltbuffet/sealeye"
 	"github.com/dustin/go-humanize"
-	"github.com/spf13/cobra"
 
 	"github.com/asphaltbuffet/ohm/pkg/resistor"
 	"github.com/asphaltbuffet/ohm/pkg/resistor/axial"
 	"github.com/asphaltbuffet/ohm/pkg/resistor/smd"
 )
 
-func NewCommand() *cobra.Command {
-	var isAxial, isSMD bool
-
-	cmd := &cobra.Command{
-		Use:     "calc",
-		Short:   "calculate resistance value",
-		Example: "ohm calc --smd 4k7",
-		Aliases: []string{"c", "calculate"},
-		Args:    cobra.MinimumNArgs(1),
-		RunE:    runCalc,
-	}
-
-	cmd.Flags().BoolVarP(&isAxial, "axial", "a", false, "axial resistors")
-	cmd.Flags().BoolVarP(&isSMD, "smd", "s", false, "SMD resistors")
-
-	cmd.Flags().BoolP("tolerance", "t", false, "show tolerance")
-	cmd.Flags().BoolP("TCR", "T", false, "show Temperature Coefficient of Resistance")
-	cmd.Flags().BoolP("verbose", "v", false, "show calculations")
-
-	cmd.Flags().BoolP("no-humanize", "H", false, "do not use SI units (e.g. 4700 instead of 4.7k)")
-
-	cmd.MarkFlagsMutuallyExclusive("axial", "smd")
-	cmd.MarkFlagsOneRequired("axial", "smd")
-	cmd.Flags().SortFlags = false
-
-	return cmd
+type input struct {
+	Codes      []string
+	Axial      bool
+	SMD        bool
+	NoHumanize bool
 }
 
-func runCalc(cmd *cobra.Command, args []string) error {
-	var r resistor.Resistor
-	var err error
+// Result is the value of a resistor.
+type Result struct {
+	Ohms float64 `json:"ohms"`
 
-	switch {
-	case cmd.Flags().Changed("smd"):
-		r, err = smd.New(args[0])
-		if err != nil {
-			return err
-		}
+	noHumanize bool
+}
 
-	case cmd.Flags().Changed("axial"):
-		r, err = axial.New(args...)
-		if err != nil {
-			return err
-		}
+// WriteText prints the value, with an SI prefix unless the user turned that off.
+func (r Result) WriteText(w io.Writer) error {
+	text := humanize.SI(r.Ohms, "Ω")
+	if r.noHumanize {
+		text = humanize.Ftoa(r.Ohms) + " Ω"
+	}
 
-		// verbose, _ := cmd.Flags().GetBool("verbose")
-		//
-		// if verbose {
-		// 	switch len(r.Bands) {
-		// 	case axial.Axial3Band, axial.Axial4Band:
-		// 		cmd.PrintErrf(
-		// 			"%0.1f[%s] * 10 + %0.1f[%s] * %0.1f[%s]\n",
-		// 			r.Bands[0].SigFig, r.Bands[0].Code,
-		// 			r.Bands[1].SigFig, r.Bands[1].Code,
-		// 			r.Bands[2].Multiplier, r.Bands[2].Code,
-		// 		)
+	_, err := fmt.Fprintln(w, text)
 
-		// 		if len(r.Bands) == axial.Axial4Band {
-		// 			cmd.PrintErrf("  Tolerance: %0.2f%% [%s]\n", r.Bands[3].Multiplier, r.Bands[3].Code)
-		// 		}
+	return err
+}
 
-		// 	case axial.Axial5Band, axial.Axial6Band:
-		// 		cmd.PrintErrf(
-		// 			"((%0.1f[%s] * 100) + (%0.1f[%s] * 10) + %0.1f[%s]) * %0.1f[%s]\n",
-		// 			r.Bands[0].SigFig, r.Bands[0].Code,
-		// 			r.Bands[1].SigFig, r.Bands[1].Code,
-		// 			r.Bands[2].SigFig, r.Bands[2].Code,
-		// 			r.Bands[3].Multiplier, r.Bands[3].Code,
-		// 		)
+// NewCommand returns the calc command.
+func NewCommand() sealeye.CommandOrGroup {
+	return &sealeye.Command[input, Result]{
+		Name:     "calc",
+		Aliases:  []string{"c", "calculate"},
+		Short:    "calculate resistance value",
+		Examples: []string{"calc --smd 472", "calc --axial yellow violet red gold"},
+		Input: func(b *sealeye.Binder, in *input) {
+			b.Form(sealeye.Args(&in.Codes, "code"))
+			b.Flag(&in.Axial, "axial", "a", "axial resistors")
+			b.Flag(&in.SMD, "smd", "s", "SMD resistors")
+			b.Flag(&in.NoHumanize, "no-humanize", "H", "do not use SI units (e.g. 4700 instead of 4.7k)")
+			b.Exclusive("axial", "smd")
+			b.AtLeastOne("axial", "smd")
+		},
+		Validate: validate,
+		Run:      run,
+	}
+}
 
-		// 		cmd.PrintErrf("  Tolerance: %0.2f%% [%s]\n", r.Bands[3].Multiplier, r.Bands[3].Code)
+// validate catches --smd=false, which names a type without choosing it.
+func validate(in *input) error {
+	if !in.Axial && !in.SMD {
+		return sealeye.Usagef("one of --axial or --smd must be on")
+	}
 
-		// 		if len(r.Bands) == axial.Axial6Band {
-		// 			cmd.PrintErrf("  Tolerance: %0.2f%% [%s]\n", r.Bands[3].Multiplier, r.Bands[3].Code)
-		// 		}
+	return nil
+}
 
-		// 	default:
-		// 		cmd.PrintErrln("can't show work")
-		// 	}
+func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
+	var (
+		r   resistor.Resistor
+		err error
+	)
+
+	if in.SMD {
+		r, err = smd.New(in.Codes[0])
+	} else {
+		r, err = axial.New(in.Codes...)
+	}
+
+	if err != nil {
+		return Result{}, err
 	}
 
 	v, err := r.Value()
 	if err != nil {
-		return err
+		return Result{}, err
 	}
 
-	if ok, _ := cmd.Flags().GetBool("no-humanize"); ok {
-		cmd.Println(humanize.Ftoa(v), "Ω")
-	} else {
-		cmd.Println(humanize.SI(v, "Ω"))
-	}
-
-	return nil
+	return Result{Ohms: v, noHumanize: in.NoHumanize}, nil
 }

@@ -10,6 +10,8 @@ import (
 )
 
 func TestBandCode_Validate(t *testing.T) {
+	t.Parallel()
+
 	black := axial.ColorToBand(axial.Black)
 	red := axial.ColorToBand(axial.Red)
 	gold := axial.ColorToBand(axial.Gold)
@@ -29,6 +31,8 @@ func TestBandCode_Validate(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			bc := axial.Resistor{
 				Bands:      tt.bands,
 				IsReversed: false,
@@ -40,6 +44,8 @@ func TestBandCode_Validate(t *testing.T) {
 }
 
 func TestBandCode_Value(t *testing.T) {
+	t.Parallel()
+
 	red := axial.ColorToBand(axial.Red)
 	gold := axial.ColorToBand(axial.Gold)
 	orange := axial.ColorToBand(axial.Orange)
@@ -102,6 +108,8 @@ func TestBandCode_Value(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			bc := axial.Resistor{IsReversed: false, Bands: tt.Bands}
 
 			got, err := bc.Value()

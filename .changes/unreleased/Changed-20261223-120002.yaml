@@ -1,0 +1,4 @@
+kind: Changed
+body: >-
+  Results go to stdout instead of stderr, and usage errors exit with code 2 instead of 1.
+time: 2026-12-23T12:00:02.000000000Z

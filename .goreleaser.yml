@@ -4,10 +4,9 @@ version: 2
 
 before:
   hooks:
-    - task setup generate
+    - just generate
     - ./scripts/completions.sh
-    - ./scripts/manpages.sh
-    - ./scripts/release_notes.sh {{ .RawVersion }}
+    - ./scripts/manpages.sh {{ .Version }}
 
 builds:
   - env:
@@ -27,7 +26,7 @@ builds:
       - goos: darwin
         goarch: "386"
     ldflags:
-      - -s -w -X {{.ModulePath}}/cmd/version/version.version={{.Version}}
+      - -s -w -X github.com/asphaltbuffet/sealeye/version.Version={{.Version}} -X github.com/asphaltbuffet/sealeye/version.Commit={{.FullCommit}} -X github.com/asphaltbuffet/sealeye/version.Date={{.CommitDate}}
     mod_timestamp: "{{ .CommitTimestamp }}"
 universal_binaries:
   - replace: true
@@ -36,12 +35,8 @@ upx:
     enabled: true
     compress: best
 
-git:
-  ignore_tags:
-    - "{{ if not .IsNightly }}nightly{{ end }}"
-
 archives:
-  - format: tgz
+  - formats: [tgz]
     name_template: >-
       {{ .ProjectName }}-
       {{- .Version }}-
@@ -64,21 +59,19 @@ checksum:
   name_template: "checksums.txt"
 
 snapshot:
-  name_template: "{{ .Version }}-snapshot"
+  version_template: "{{ .Version }}-snapshot"
 
+# Release notes come from changie, through --release-notes in release.yml.
+# Disabling the changelog would also discard that file.
 changelog:
-  disable: true
+  use: git
 
 release:
   github:
     owner: asphaltbuffet
     name: ohm
   prerelease: auto
-
-nightly:
-  publish_release: true
-  keep_single_release: true
-  name_template: "{{ incminor .Version }}-nightly"
+  mode: replace
 
 announce:
   skip: true

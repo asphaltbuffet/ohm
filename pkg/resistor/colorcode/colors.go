@@ -60,3 +60,43 @@ func acceptedColors() string {
 
 	return "use a name or its code: " + strings.Join(spellings, ", ")
 }
+
+// name returns the color's usual full name.
+func (c color) name() string {
+	return c.names[0]
+}
+
+// find returns the first color that matches.
+func find(match func(color) bool) (color, bool) {
+	i := slices.IndexFunc(colors, match)
+	if i < 0 {
+		return color{}, false
+	}
+
+	return colors[i], true
+}
+
+// multiplierColor returns the color that multiplies by m.
+func multiplierColor(m float64) (color, bool) {
+	return find(func(c color) bool { return c.multiplier == m })
+}
+
+// toleranceColor returns the color of a ±t% tolerance band.
+func toleranceColor(t float64) (color, bool) {
+	return find(func(c color) bool { return c.tolerance != 0 && c.tolerance == t })
+}
+
+// Tolerances returns the tolerances, as ±%, that color bands can state, in ascending order.
+func Tolerances() []float64 {
+	tolerances := []float64{noToleranceBand}
+
+	for _, c := range colors {
+		if c.tolerance != 0 {
+			tolerances = append(tolerances, c.tolerance)
+		}
+	}
+
+	slices.Sort(tolerances)
+
+	return tolerances
+}

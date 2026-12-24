@@ -1,10 +1,12 @@
-// Package calc is the command that calculates a resistor's value.
-package calc
+// Package decode is the command that turns a resistor marking into its value.
+package decode
 
 import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
+	"strings"
 
 	"github.com/asphaltbuffet/sealeye"
 	"github.com/dustin/go-humanize"
@@ -15,9 +17,7 @@ import (
 )
 
 type input struct {
-	Codes      []string
-	Axial      bool
-	SMD        bool
+	Marking    []string
 	NoHumanize bool
 }
 
@@ -40,47 +40,32 @@ func (r Result) WriteText(w io.Writer) error {
 	return err
 }
 
-// NewCommand returns the calc command.
+// NewCommand returns the decode command.
 func NewCommand() sealeye.CommandOrGroup {
 	return &sealeye.Command[input, Result]{
-		Name:     "calc",
-		Aliases:  []string{"c", "calculate"},
-		Short:    "calculate resistance value",
-		Examples: []string{"calc --smd 472", "calc --axial yellow violet red gold"},
+		Name:     "decode",
+		Short:    "decode a resistor marking",
+		Examples: []string{"decode 472", "decode yellow violet red"},
 		Input: func(b *sealeye.Binder, in *input) {
-			b.Form(sealeye.Args(&in.Codes, "code"))
-			b.Flag(&in.Axial, "axial", "a", "axial resistors")
-			b.Flag(&in.SMD, "smd", "s", "SMD resistors")
+			b.Form(sealeye.Args(&in.Marking, "marking"))
 			b.Flag(&in.NoHumanize, "no-humanize", "H", "do not use SI units (e.g. 4700 instead of 4.7k)")
-			b.Exclusive("axial", "smd")
-			b.AtLeastOne("axial", "smd")
 		},
 		Validate: validate,
 		Run:      run,
 	}
 }
 
-// validate catches --smd=false, which names a type without choosing it.
+// validate rejects an SMD code split into several arguments, rather than decoding only the first.
 func validate(in *input) error {
-	if !in.Axial && !in.SMD {
-		return sealeye.Usagef("one of --axial or --smd must be on")
+	if isSMD(in.Marking) && len(in.Marking) > 1 {
+		return sealeye.Usagef("a marking with digits is read as an SMD code, which is one argument")
 	}
 
 	return nil
 }
 
 func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
-	var (
-		r   resistor.Resistor
-		err error
-	)
-
-	if in.SMD {
-		r, err = smd.New(in.Codes[0])
-	} else {
-		r, err = axial.New(in.Codes...)
-	}
-
+	r, err := parse(in.Marking)
 	if err != nil {
 		return Result{}, err
 	}
@@ -91,4 +76,20 @@ func run(_ context.Context, _ *sealeye.IO, in input) (Result, error) {
 	}
 
 	return Result{Ohms: v, noHumanize: in.NoHumanize}, nil
+}
+
+// parse reads a marking as an SMD code or as color bands.
+func parse(marking []string) (resistor.Resistor, error) {
+	if isSMD(marking) {
+		return smd.New(marking[0])
+	}
+
+	return axial.New(marking...)
+}
+
+// isSMD reports whether the marking has a digit, which SMD codes do and color names do not.
+func isSMD(marking []string) bool {
+	return slices.ContainsFunc(marking, func(s string) bool {
+		return strings.ContainsAny(s, "0123456789")
+	})
 }

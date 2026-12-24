@@ -4,14 +4,14 @@ package cmd
 import (
 	"github.com/asphaltbuffet/sealeye"
 
-	"github.com/asphaltbuffet/ohm/cmd/calc"
+	"github.com/asphaltbuffet/ohm/cmd/decode"
 )
 
 // NewApp returns the ohm command-line program.
 func NewApp() *sealeye.App {
 	return &sealeye.App{
 		Name:     "ohm",
-		Short:    "ohm calculates the values of resistors",
-		Commands: sealeye.Commands{calc.NewCommand()},
+		Short:    "ohm decodes resistor markings",
+		Commands: sealeye.Commands{decode.NewCommand()},
 	}
 }

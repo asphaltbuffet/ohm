@@ -24,6 +24,7 @@ $ ohm decode 472
 4.7 kΩ
 $ ohm decode yellow violet red
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode --no-humanize 4R7
 4.7 Ω
 $ ohm decode --json yellow violet red gold
@@ -33,6 +34,36 @@ $ ohm decode --json yellow violet red gold
 }
 ```
 
+### SMD codes
+
+| Code             | Example | Value                  |
+|------------------|---------|------------------------|
+| 3 or 4 digits    | `472`   | 4.7 kΩ                 |
+| `R` decimal      | `4R7`   | 4.7 Ω                  |
+| EIA-96           | `01C`   | 10 kΩ ±1%              |
+
+An EIA-96 code is two digits from `01` to `96`, which stand for the E96 values 100 to 976, then a multiplier letter.
+EIA-96 parts are 1%. Type the letter as a capital.
+
+| Letter     | `Z`   | `Y`  | `X`, `S` | `A` | `B`, `H` | `C` | `D` | `E`  | `F`   |
+|------------|-------|------|----------|-----|----------|-----|-----|------|-------|
+| Multiplier | 0.001 | 0.01 | 0.1      | 1   | 10       | 100 | 1k  | 10k  | 100k  |
+
+Some tables also list `R` as 0.01. `decode` reads `R` as the decimal point, so `01R` is 1 Ω.
+
+### Reading direction
+
+Color bands do not always show which end comes first. When they are valid read from either end, `decode` prints the
+reading as typed, then the reversed one. In `--json` the second reading is under `reversed_reading`.
+
+```console
+$ ohm decode brown black red brown
+1 kΩ ±1%
+12 Ω ±1% (bands reversed)
+```
+
+When they are only valid backwards, the single reading is marked `(bands reversed)` (`"reversed": true` in `--json`).
+
 ### Typing colors
 
 Give the bands in order, in any case, as full names, two-letter codes or joined codes. All three print the same value:
@@ -40,10 +71,13 @@ Give the bands in order, in any case, as full names, two-letter codes or joined 
 ```console
 $ ohm decode yellow violet red
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode ye vt rd
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 $ ohm decode yevtrd
 4.7 kΩ ±20%
+270 kΩ ±20% (bands reversed)
 ```
 
 A single `black` (or `bk`) band is a 0 Ω resistor.

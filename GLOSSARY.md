@@ -8,8 +8,16 @@ A command-line helper for identifying and choosing resistors.
 What is printed on a resistor to state its value: either color bands or an SMD code.
 
 **Decode**:
-Turn a **Marking** into the value it states.
+Turn a **Marking** into the **Readings** it states.
 _Avoid_: Calculate
+
+**Reading**:
+What a **Marking** states when taken from one end: a value, plus any tolerance and temperature coefficient. Color bands can have two; an SMD code has one.
+_Avoid_: Interpretation, result
+
+**Reversed**:
+Said of a **Reading** taken from the end opposite to the one typed, whether or not the typed order also gives a Reading.
+_Avoid_: Flipped, backwards
 
 **Encode**:
 Turn a value into the **Marking** that states it.

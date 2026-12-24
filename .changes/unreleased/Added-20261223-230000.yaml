@@ -1,0 +1,5 @@
+kind: Added
+body: '`ohm decode` reads EIA-96 SMD codes such as `01C` (10 kΩ ±1%).'
+time: 2026-12-23T23:00:00-05:00
+custom:
+    Issue: '#16'

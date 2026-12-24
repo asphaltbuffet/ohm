@@ -53,16 +53,16 @@ func nonStandard(ohms float64) *NonStandard {
 
 func (n NonStandard) lines() []string {
 	return []string{
-		humanize.SI(n.Ohms, "Ω") + " is not a standard value (E24 or E96)",
-		"nearest E24: " + either(n.NearestE24),
-		"nearest E96: " + either(n.NearestE96),
+		resistor.FormatOhms(n.Ohms) + " is not a standard value (E24 or E96)",
+		"nearest E24: " + formatAlternatives(n.NearestE24),
+		"nearest E96: " + formatAlternatives(n.NearestE96),
 	}
 }
 
-func either(values []float64) string {
+func formatAlternatives(values []float64) string {
 	texts := make([]string, 0, len(values))
 	for _, v := range values {
-		texts = append(texts, humanize.SI(v, "Ω"))
+		texts = append(texts, resistor.FormatOhms(v))
 	}
 
 	return strings.Join(texts, " or ")

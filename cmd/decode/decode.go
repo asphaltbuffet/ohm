@@ -46,7 +46,7 @@ func (r Result) WriteText(w io.Writer) error {
 // readingText is the value, with an SI prefix unless the user turned that off, followed by the
 // tolerance and TCR if there are any, and a note if the bands were reversed.
 func readingText(r resistor.Reading, noHumanize bool) string {
-	text := humanize.SI(r.Ohms, "Ω")
+	text := resistor.FormatOhms(r.Ohms)
 	if noHumanize {
 		text = humanize.Ftoa(r.Ohms) + " Ω"
 	}

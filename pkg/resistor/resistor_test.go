@@ -43,3 +43,11 @@ func TestSplit(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatOhms(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, "4.99 kΩ", resistor.FormatOhms(4990))
+	assert.Equal(t, "4.5 Ω", resistor.FormatOhms(4.5))
+	assert.Equal(t, "470 mΩ", resistor.FormatOhms(0.47))
+}

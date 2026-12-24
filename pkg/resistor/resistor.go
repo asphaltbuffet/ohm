@@ -5,10 +5,17 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/dustin/go-humanize"
 )
 
 // MaxFigures is the most significant figures that any marking states.
 const MaxFigures = 3
+
+// FormatOhms writes ohms with an SI prefix: 4.99 kΩ.
+func FormatOhms(ohms float64) string {
+	return humanize.SI(ohms, "Ω")
+}
 
 // Split writes ohms as that many significant figures times a power of ten: 4700 in 3 figures is
 // "470" and 1. It reports false if that cannot be done exactly, or ohms is not a positive number.

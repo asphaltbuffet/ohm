@@ -80,14 +80,14 @@ func formatAlternatives(values []float64) string {
 	return strings.Join(texts, " or ")
 }
 
-// WriteText prints a line for each marking: its bands, or its SMD code and form, then the tolerance it
-// states, if any. Then it notes a value found only in E192, or says that a value is not standard and
+// WriteText prints a line for each marking: its bands, in their colors if w allows color, or its SMD
+// code and form, then the tolerance it states, if any. Then it notes a value found only in E192, or says that a value is not standard and
 // prints the nearest ones.
 func (r Result) WriteText(w io.Writer) error {
 	lines := make([]string, 0, len(r.ColorBands)+len(r.SMD))
 
 	for _, m := range r.ColorBands {
-		line := strings.Join(m.Bands, " ")
+		line := bandsText(m.Bands, sealeye.ColorAllowed(w))
 		if m.Tolerance != 0 {
 			line += " (" + percent(m.Tolerance) + ")"
 		}
@@ -121,6 +121,19 @@ func (r Result) WriteText(w io.Writer) error {
 	return nil
 }
 
+func bandsText(bands []string, color bool) string {
+	if !color {
+		return strings.Join(bands, " ")
+	}
+
+	painted := make([]string, 0, len(bands))
+	for _, band := range bands {
+		painted = append(painted, paintBand(band))
+	}
+
+	return strings.Join(painted, " ")
+}
+
 func percent(tolerance float64) string {
 	return "±" + humanize.Ftoa(tolerance) + "%"
 }
@@ -147,7 +160,10 @@ other --tolerance. The 3- and 4-digit codes state no tolerance.
 A value in neither the E24 nor the E192 series is still encoded as typed, and
 is followed by a note and the nearest E24, E96 and E192 values. A value in E192
 but in neither E24 nor E96 is standard, and is noted as usually sold only at
-±0.5% or tighter.`,
+±0.5% or tighter.
+
+On a terminal, each band is shown in its own color. --no-color and NO_COLOR turn
+that off.`,
 		Examples: []string{
 			"encode 4700",
 			"encode 4.7k",

@@ -183,6 +183,10 @@ By default you get the 4-band marking at ±5% and the 5-band marking at ±1%, le
 exactly (`4k75` needs 5 bands). `--tolerance` (`-t`) shows both at that tolerance, except `20`, which is stated by 3
 bands. A value says nothing about the temperature coefficient, so there is no 6-band output.
 
+On a terminal, each band name is shown on its own color, readable on light and dark backgrounds. Piped or redirected
+output is plain text. To turn color off on a terminal, pass `--no-color` or set `NO_COLOR`. `--no-color` and `NO_COLOR`
+also apply to help and error messages.
+
 The 3-digit, 4-digit and EIA-96 SMD codes follow, leaving out one that cannot state the value exactly (`4700` is not an
 E96 value, so it has no EIA-96 code). EIA-96 states ±1%, so any other `--tolerance` leaves it out. The 3- and 4-digit
 codes state no tolerance. A value that no color bands can state may still have a code (`ohm encode 4750 -t 20`).
